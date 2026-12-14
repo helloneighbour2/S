@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>burger</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2e3244 0%, #36224b 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 80px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+
+        .sidebar-btn {
+            background: rgb(89, 134, 218);
+            border: none;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            text-align: center;
+            min-height: 45px;
+        }
+
+        .sidebar-btn:hover {
+            background: #79aadb;
+            transform: scale(1.05);
+        }
+
+        .sidebar-btn.empty {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .sidebar-btn.empty:hover {
+            transform: none;
+            background: rgb(89, 134, 218);
+        }
+
+        .main-content {
+            margin-left: 100px;
+            flex: 1;
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .top-left-logo {
+            position: fixed;
+            top: 20px;
+            left: 120px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            z-index: 999;
+        }
+
+        .letter-section {
+            margin-bottom: 40px;
+            padding: 0 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: 100px;
+        }
+
+        .letter-section.empty {
+            opacity: 0.5;
+        }
+
+        .letter-header {
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid rgba(255,255,255,0.3);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .empty-message {
+            color: rgba(255,255,255,0.6);
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .game-button-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        input[type="button"] {
+            background: rgb(89, 134, 218);
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 0;
+            max-width: 100%;
+            color: white;
+            text-align: left;
+        }
+
+        input[type="button"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            background: #79aadb;
+        }
+
+        input[type="button"]:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .fullscreen-btn {
+            background: rgb(244, 67, 54);
+            border: none;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            color: white;
+            min-width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .fullscreen-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            background: #d32f2f;
+        }
+
+        .fullscreen-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .game-viewer-panel {
+            position: fixed;
+            right: -450px;
+            top: 0;
+            width: 450px;
+            min-width: 300px;
+            max-width: 90vw;
+            height: 100vh;
+            background: rgba(46, 50, 68, 0.95);
+            border-left: 3px solid rgb(89, 134, 218);
+            box-shadow: -2px 0 10px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 998;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-viewer-panel.open {
+            right: 0;
+        }
+
+        .game-viewer-panel.resizing {
+            transition: none;
+        }
+
+        .game-viewer-resize-handle {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 8px;
+            height: 100%;
+            cursor: col-resize;
+            background: transparent;
+        }
+
+        .game-viewer-resize-handle:hover {
+            background: rgba(89, 134, 218, 0.5);
+        }
+
+        .game-viewer-header {
+            background: rgb(89, 134, 218);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .game-viewer-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .game-viewer-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-viewer-close:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .game-viewer-content {
+            flex: 1;
+            overflow: hidden;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .game-viewer-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                padding: 15px 5px;
+            }
+            .sidebar-btn {
+                padding: 8px;
+                font-size: 16px;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+            .top-left-logo {
+                left: 80px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav></nav>
+    <div class="sidebar" id="sidebar">
+    </div>
+
+<nav></nav>
+    <div class="game-viewer-panel" id="gameViewerPanel">
+        <div class="game-viewer-resize-handle" id="gameViewerResizeHandle"></div>
+        <div class="game-viewer-header">
+            <h3 class="game-viewer-title" id="gameViewerTitle">Game Viewer</h3>
+            <button class="game-viewer-close" id="gameViewerClose">&times;</button>
+        </div>
+        <div class="game-viewer-content" id="gameViewerContent">
+        </div>
+    </div>
+<i like burburs></i>
+    <div class="top-left-logo">
+        <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pg0KPCEtLSBVcGxvYWRlZCB0bzogU1ZHIFJlcG8sIHd3dy5zdmdyZXBvLmNvbSwgR2VuZXJhdG9yOiBTVkcgUmVwbyBNaXhlciBUb29scyAtLT4NCjxzdmcgaGVpZ2h0PSI4MDBweCIgd2lkdGg9IjgwMHB4IiB2ZXJzaW9uPSIxLjEiIGlkPSJMYXllcl8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiANCgkgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHBhdGggc3R5bGU9ImZpbGw6I0Y3MjIyQjsiIGQ9Ik00ODkuMjA0LDMyNC42NzhjNy41MDQsNS45MzMsMTIuMzE5LDE1LjExOCwxMi4zMTksMjUuNDI3bDAsMGMwLDE3Ljg5Mi0xNC41MDUsMzIuMzk2LTMyLjM5NiwzMi4zOTYNCgloLTY2LjUwOUgxNDguMzg4SDQyLjg3NGMtMTcuODkyLDAtMzIuMzk2LTE0LjUwNS0zMi4zOTYtMzIuMzk2bDAsMGMwLTEwLjY0OSw1LjEzOC0yMC4wOTgsMTMuMDcxLTI2LjAwM0w0ODkuMjA0LDMyNC42Nzh6Ii8+DQo8cGF0aCBzdHlsZT0iZmlsbDojRUQ3MzJGOyIgZD0iTTQ3Ni40NDgsMjMwLjkyN2MxMy44NDksMCwyNS4wNzUsMTEuMjI2LDI1LjA3NSwyNS4wNzVsMCwwYzAsMTMuODQ4LTExLjIyNiwyNS4wNzUtMjUuMDc1LDI1LjA3NQ0KCUgzNS41NTJjLTEzLjg0OSwwLTI1LjA3NS0xMS4yMjYtMjUuMDc1LTI1LjA3NWwwLDBjMC0xMy44NDksMTEuMjI2LTI1LjA3NSwyNS4wNzUtMjUuMDc1aDU1LjM3M0w0NzYuNDQ4LDIzMC45MjdMNDc2LjQ0OCwyMzAuOTI3eiINCgkvPg0KPGc+DQoJPHBhdGggc3R5bGU9ImZpbGw6I0ZGOUQzQjsiIGQ9Ik00OTEuMDc1LDM3OC43NjJ2MjYuNjQyYzAsNDYuNzM4LTM3Ljg4OSw4NC42MjctODQuNjI3LDg0LjYyN0gxMDUuNTUyDQoJCWMtNDYuNzM4LDAtODQuNjI3LTM3Ljg4OS04NC42MjctODQuNjI3di0yNi42NDJINDkxLjA3NXoiLz4NCgk8cGF0aCBzdHlsZT0iZmlsbDojRkY5RDNCOyIgZD0iTTMzNS45MjUsMjMwLjkyN0g1Mi4yNjljLTIzLjA4LDAtNDEuNzkxLTE4LjcxMS00MS43OTEtNDEuNzkxbDAsMA0KCQljMC05Mi4zMjMsNzQuODQyLTE2Ny4xNjQsMTY3LjE2NC0xNjcuMTY0aDE1Ni43MTZjOTIuMzIzLDAsMTY3LjE2NCw3NC44NDIsMTY3LjE2NCwxNjcuMTY0bDAsMA0KCQljMCwyMy4wOC0xOC43MTEsNDEuNzkxLTQxLjc5MSw0MS43OTFoLTUxLjE5NEgzMzUuOTI1eiIvPg0KPC9nPg0KPHBhdGggc3R5bGU9ImZpbGw6IzIxQ0M1QTsiIGQ9Ik0xNS4yMTMsMjc2LjQ1N2MtMTMuMzAyLDIzLjM3Niw1LjE4Niw0My44NDgsOS42MjgsNDYuOTE0YzEyLjQxMyw4LjU2NiwyOC44NDEsOC41MjYsNDEuMjM1LTAuMDY4DQoJYzEyLjQ5MS04LjYsMjguOTk1LTguNiw0MS40ODUsMC4wMDFsMC4wMDcsMC4wMDVjMTIuNDkxLDguNjAxLDI4Ljk5NCw4LjYwMiw0MS40ODUsMC4wMDFsMCwwYzEyLjQ5MS04LjYsMjguOTk1LTguNiw0MS40ODUsMC4wMDENCgljMTIuNDkzLDguNjAzLDI5LjAwMSw4LjU5NCw0MS40ODYtMC4wMTlsMC4wMDYtMC4wMDRjNy4xNjktNC45MzYsMTUuNjU4LTcuMDIyLDIzLjk1My02LjI5MnYwLjAwMg0KCWMwLjAwNS0wLjAwMSwwLjAxMi0wLjAwMSwwLjAxNy0wLjAwMWMwLjAwNSwwLDAuMDEyLDAuMDAxLDAuMDE3LDAuMDAxdi0wLjAwMmM4LjI5NC0wLjczLDE2Ljc4NCwxLjM1NiwyMy45NTMsNi4yOTJsMC4wMDYsMC4wMDQNCgljMTIuNDg1LDguNjE0LDI4Ljk5Myw4LjYyMiw0MS40ODYsMC4wMTljMTIuNDkxLTguNjAxLDI4Ljk5NC04LjYwMiw0MS40ODUtMC4wMDFsMCwwYzEyLjQ5MSw4LjYwMSwyOC45OTUsOC42LDQxLjQ4NS0wLjAwMQ0KCWwwLjAwNy0wLjAwNWMxMi40OTEtOC42MDEsMjguOTk0LTguNjAyLDQxLjQ4NS0wLjAwMWMxMi4zOTQsOC41OTQsMjguODIxLDguNjM0LDQxLjIzNSwwLjA2OA0KCWM0LjQ0MS0zLjA2NCwyMi45My0yMy41MzcsOS42MjgtNDYuOTE0TDE1LjIxMywyNzYuNDU3TDE1LjIxMywyNzYuNDU3eiIvPg0KPHBvbHlnb24gc3R5bGU9ImZpbGw6I0ZGRTQ4RDsiIHBvaW50cz0iMTg1LjAxNywzMjAuNjA5IDMzMy41NjUsNDI5LjQzNCA0NzIuMTksMzI5Ljc3MiA0MzQuMTM0LDMyNC42NzggIi8+DQo8cGF0aCBkPSJNNTAyLjA0NiwzMjIuNjg4YzcuOTgzLTEwLjk5OSwxNC45NTgtMjkuMjUsNS4xNC00OC45MTdjMy4wMzYtNS4yMzEsNC43ODQtMTEuMjk4LDQuNzg0LTE3Ljc3MQ0KCWMwLTEyLjI4My02LjI2OS0yMy4xMjgtMTUuNzczLTI5LjUxYzkuNzIyLTkuNDkyLDE1Ljc3My0yMi43MjcsMTUuNzczLTM3LjM1NmMwLTk3LjkzNS03OS42NzctMTc3LjYxMi0xNzcuNjEyLTE3Ny42MTJIMTc3LjY0Mg0KCUM3OS43MDcsMTEuNTIyLDAuMDMsOTEuMTk5LDAuMDMsMTg5LjEzNGMwLDE0LjYyOCw2LjA1MSwyNy44NjMsMTUuNzczLDM3LjM1NkM2LjI5OSwyMzIuODcyLDAuMDMsMjQzLjcxNywwLjAzLDI1Ng0KCWMwLDYuNDcxLDEuNzQ4LDEyLjUzOCw0Ljc4NCwxNy43NzFjLTkuODIxLDE5LjY3NS0yLjgzOCwzNy45MzIsNS4xNDksNDguOTI5Yy02LjMyOSw3LjYzLTkuOTMzLDE3LjM0Mi05LjkzMywyNy40MDUNCgljMCwxMC43MSwzLjk2LDIwLjUwNywxMC40NzksMjguMDI2Yy0wLjAxMywwLjIxLTAuMDMxLDAuNDE4LTAuMDMxLDAuNjMxdjI2LjY0MmMwLDUyLjQyNSw0Mi42NSw5NS4wNzUsOTUuMDc1LDk1LjA3NWgzMDAuODk2DQoJYzUyLjQyNSwwLDk1LjA3NS00Mi42NSw5NS4wNzUtOTUuMDc1di0yNi42NDJjMC0wLjIxMy0wLjAyLTAuNDIxLTAuMDMxLTAuNjMxYzYuNTE5LTcuNTE5LDEwLjQ3OS0xNy4zMTYsMTAuNDc5LTI4LjAyNg0KCUM1MTEuOTcsMzM5LjkyNyw1MDguNDIsMzMwLjMxMyw1MDIuMDQ2LDMyMi42ODh6IE0yMjYuMTEzLDMzNy43NjRjNC4xMjctMS4zNjEsOC4wOTktMy4yOTgsMTEuNzc4LTUuODI4DQoJYzAuMDIyLTAuMDE1LDAuMDQyLTAuMDI4LDAuMDY0LTAuMDQ0YzQuOTgtMy40MjgsMTEuMDYzLTUuMDI0LDE3LjEwOS00LjQ4N2MwLjUxLDAuMDQ2LDEuMDIzLDAuMDUyLDEuNTM0LDAuMDIyDQoJYzAsMCwwLjAwMiwwLDAuMDAzLDBjMC4xMS0wLjAwNiwwLjIyMS0wLjAxNSwwLjMzMi0wLjAyNGM2LjA1MS0wLjUzMSwxMi4xMzIsMS4wNjMsMTcuMTExLDQuNDg5YzAuMDIsMC4wMTQsMC4wNCwwLjAyNywwLjA2LDAuMDQxDQoJYzE1Ljk0MiwxMC45NjEsMzcuMzQ2LDEwLjk1Nyw1My4yODQtMC4wMThjOC44NjItNi4xMDIsMjAuNzcxLTYuMTA0LDI5LjYzNSwwYzE1Ljk1MiwxMC45ODIsMzcuMzg0LDEwLjk4Miw1My4zMzYtMC4wMDINCgljMC4wMTQtMC4wMDksMC4wMjctMC4wMiwwLjA0Mi0wLjAyOWM4Ljg1OS02LjA3NywyMC43NDgtNi4wNzEsMjkuNTcxLDAuMDAzYzIuMDE1LDEuMzk3LDQuMTE4LDIuNjE2LDYuMjg3LDMuNjZsLTExMi42MzUsODAuOTc2DQoJTDIyNi4xMTMsMzM3Ljc2NHogTTMwLjg0NCwzMTQuODIxYy0wLjE1NC0wLjExNy0xMi42MDMtMTEuNDg2LTkuMy0yNi4xODJjNC4zLDEuODUyLDkuMDM1LDIuODg0LDE0LjAwNywyLjg4NGg0NDAuODk2DQoJYzQuOTcyLDAsOS43MDctMS4wMzEsMTQuMDA4LTIuODg0YzMuMzA0LDE0LjY5Ni05LjEzOCwyNi4wNTktOS4yMywyNi4xMzJjLTguNzc1LDYuMDU0LTIwLjU3LDYuMDMzLTI5LjM3Ni0wLjA3NQ0KCWMtMTUuOTUyLTEwLjk4Mi0zNy4zODMtMTAuOTgxLTUzLjMzNSwwLjAwMWMtMC4wMTEsMC4wMDctMC4wMjIsMC4wMTYtMC4wMzQsMC4wMjNjLTguODU5LDYuMDg1LTIwLjc1Miw2LjA3OC0yOS42MDgtMC4wMTgNCgljLTE1Ljk1My0xMC45ODItMzcuMzg2LTEwLjk4Mi01My4zMzUsMC4wMDFjLTguODY1LDYuMTA0LTIwLjc3MSw2LjA5OC0yOS42MjgtMC4wMTRjLTAuMDIyLTAuMDE2LTAuMDQ0LTAuMDMtMC4wNjctMC4wNDYNCgljLTguNzEyLTUuOTgxLTE5LjI1OS04Ljg1NC0yOS44MjktOC4xMjhjLTEwLjU2My0wLjczLTIxLjEzNCwyLjE0MS0yOS44NTEsOC4xMjVjLTAuMDI0LDAuMDE3LTAuMDQ4LDAuMDMyLTAuMDcxLDAuMDQ5DQoJYy04Ljg1Nyw2LjExMS0yMC43NjQsNi4xMTYtMjkuNjI4LDAuMDE0Yy0xNS45NS0xMC45ODMtMzcuMzgzLTEwLjk4NC01My4zMzUtMC4wMDFjLTguODUyLDYuMDk1LTIwLjc0Niw2LjEwMy0yOS42MDcsMC4wMTkNCgljLTAuMDEzLTAuMDA4LTAuMDIzLTAuMDE3LTAuMDM2LTAuMDI0Yy0xNS45NTItMTAuOTgzLTM3LjM4My0xMC45ODMtNTMuMzYzLDAuMDE5QzUxLjM0MiwzMjAuODAzLDM5LjU0NywzMjAuODI2LDMwLjg0NCwzMTQuODIxeg0KCSBNNDc3LjM2MSwzMzguOTIyYzIuOTMyLTAuNjg3LDUuODA2LTEuNjYxLDguNTgxLTIuOTE4YzMuMjk1LDMuOTE3LDUuMTMyLDguODYzLDUuMTMyLDE0LjFjMCwxMi4xMDMtOS44NDYsMjEuOTQ5LTIxLjk0OSwyMS45NDkNCgloLTM3Ljg0OUw0NzcuMzYxLDMzOC45MjJ6IE0zMzUuOTI1LDI0MS4zNzRjNS43NjksMCwxMC40NDgtNC42NzcsMTAuNDQ4LTEwLjQ0OHMtNC42NzgtMTAuNDQ4LTEwLjQ0OC0xMC40NDhINTIuMjY5DQoJYy0xNy4yODMsMC0zMS4zNDMtMTQuMDYxLTMxLjM0My0zMS4zNDNjMC04Ni40MTMsNzAuMzAzLTE1Ni43MTYsMTU2LjcxNi0xNTYuNzE2aDE1Ni43MTZjODYuNDEzLDAsMTU2LjcxNiw3MC4zMDMsMTU2LjcxNiwxNTYuNzE2DQoJYzAsMTcuMjgzLTE0LjA2MSwzMS4zNDMtMzEuMzQzLDMxLjM0M2gtNTEuMTk0Yy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4czQuNjc4LDEwLjQ0OCwxMC40NDgsMTAuNDQ4DQoJYzAsMCw2Ni4wNjQsMCw2Ny45MSwwYzguMDY2LDAsMTQuNjI3LDYuNTYxLDE0LjYyNywxNC42MjdjMCw4LjA2Ni02LjU2MSwxNC42MjctMTQuNjI3LDE0LjYyN0gzNS41NTINCgljLTguMDY2LDAtMTQuNjI3LTYuNTYxLTE0LjYyNy0xNC42MjdzNi41NjEtMTQuNjI3LDE0LjYyNy0xNC42MjdMMzM1LjkyNSwyNDEuMzc0TDMzNS45MjUsMjQxLjM3NHogTTQwNi40NDgsNDc5LjU4M0gxMDUuNTUyDQoJYy00MC45MDIsMC03NC4xNzktMzMuMjc3LTc0LjE3OS03NC4xNzl2LTE0LjAzNmMzLjY2MywxLjAyMyw3LjUxNiwxLjU4MSwxMS41MDEsMS41ODFoMTA1LjUxNGM1Ljc2OSwwLDEwLjQ0OC00LjY3NywxMC40NDgtMTAuNDQ4DQoJYzAtNS43Ny00LjY3OS0xMC40NDgtMTAuNDQ4LTEwLjQ0OEg0Mi44NzRjLTEyLjEwMywwLTIxLjk0OS05Ljg0Ni0yMS45NDktMjEuOTQ5YzAtNS4yNjUsMS44MjQtMTAuMTk5LDUuMTE4LTE0LjEwNg0KCWM2LjEyNywyLjc3OSwxMi43NDIsNC4xNzUsMTkuMzYyLDQuMTc1YzkuMzI1LDAsMTguNjUtMi43NTcsMjYuNTk0LTguMjY2YzguODUtNi4wOTQsMjAuNzQtNi4xMDIsMjkuNTk3LTAuMDI1DQoJYzAuMDE2LDAuMDEsMC4wMjksMC4wMjEsMC4wNDQsMC4wM2MxNS45NTMsMTAuOTg0LDM3LjM4NSwxMC45ODQsNTMuMzM2LDAuMDAyYzYuOTk3LTQuODE3LDE1Ljg4OC01LjgxNCwyMy42ODQtMy4wMjYNCgljMC4wNjMsMC4wNDgsMC4xMTgsMC4xMDEsMC4xODIsMC4xNDdsNTguNzE3LDQzLjAxNmgtMTkuODdjLTUuNzY5LDAtMTAuNDQ4LDQuNjc3LTEwLjQ0OCwxMC40NDhzNC42NzgsMTAuNDQ4LDEwLjQ0OCwxMC40NDhoNDYuNzA3DQoJYzAuNTE3LDAsMS4wMjItMC4wNSwxLjUxOC0wLjEyMmw2MS40NzUsNDUuMDM2YzEuODM4LDEuMzQ3LDQuMDA2LDIuMDIsNi4xNzUsMi4wMmMyLjEzOCwwLDQuMjc2LTAuNjU0LDYuMDk4LTEuOTY0bDYyLjU3Ni00NC45ODgNCgljMC4xMjYsMC4wMDQsMC4yNSwwLjAxOSwwLjM3NywwLjAxOWg2Ni41MDljMy45ODQsMCw3LjgzOC0wLjU1OCwxMS41MDEtMS41ODF2MTQuMDM2DQoJQzQ4MC42MjcsNDQ2LjMwNiw0NDcuMzUsNDc5LjU4Myw0MDYuNDQ4LDQ3OS41ODN6Ii8+DQo8cGF0aCBkPSJNMTMxLjY3MiwxNjEuMjY5Yy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4djAuNjUxYzAsNS43Nyw0LjY3OSwxMC40NDgsMTAuNDQ4LDEwLjQ0OHMxMC40NDgtNC42NzcsMTAuNDQ4LTEwLjQ0OA0KCXYtMC42NTFDMTQyLjExOSwxNjUuOTQ3LDEzNy40NDEsMTYxLjI2OSwxMzEuNjcyLDE2MS4yNjl6Ii8+DQo8cGF0aCBkPSJNMTkzLjgzNiwxNDIuNDYzYy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4djAuNjUxYzAsNS43Nyw0LjY3OCwxMC40NDgsMTAuNDQ4LDEwLjQ0OA0KCWM1Ljc2OSwwLDEwLjQ0OC00LjY3NywxMC40NDgtMTAuNDQ4di0wLjY1MUMyMDQuMjg0LDE0Ny4xNDEsMTk5LjYwNSwxNDIuNDYzLDE5My44MzYsMTQyLjQ2M3oiLz4NCjxwYXRoIGQ9Ik02OS41MDcsMTQyLjQ2M2MtNS43NjksMC0xMC40NDgsNC42NzctMTAuNDQ4LDEwLjQ0OHYwLjY1MWMwLDUuNzcsNC42NzksMTAuNDQ4LDEwLjQ0OCwxMC40NDhzMTAuNDQ4LTQuNjc3LDEwLjQ0OC0xMC40NDgNCgl2LTAuNjUxQzc5Ljk1NSwxNDcuMTQxLDc1LjI3NywxNDIuNDYzLDY5LjUwNywxNDIuNDYzeiIvPg0KPHBhdGggZD0iTTI1NiwxNjEuMjY5Yy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4djAuNjUxYzAsNS43Nyw0LjY3OCwxMC40NDgsMTAuNDQ4LDEwLjQ0OHMxMC40NDgtNC42NzcsMTAuNDQ4LTEwLjQ0OA0KCXYtMC42NTFDMjY2LjQ0OCwxNjUuOTQ3LDI2MS43NjksMTYxLjI2OSwyNTYsMTYxLjI2OXoiLz4NCjxwYXRoIGQ9Ik0zMTguMTY0LDE0Mi40NjNjLTUuNzY5LDAtMTAuNDQ4LDQuNjc3LTEwLjQ0OCwxMC40NDh2MC42NTFjMCw1Ljc3LDQuNjc4LDEwLjQ0OCwxMC40NDgsMTAuNDQ4czEwLjQ0OC00LjY3NywxMC40NDgtMTAuNDQ4DQoJdi0wLjY1MUMzMjguNjEyLDE0Ny4xNDEsMzIzLjkzNCwxNDIuNDYzLDMxOC4xNjQsMTQyLjQ2M3oiLz4NCjxwYXRoIGQ9Ik0zODAuMzI4LDE4Mi44MTZjNS43NjksMCwxMC40NDgtNC42NzcsMTAuNDQ4LTEwLjQ0OHYtMC42NTFjMC01Ljc3LTQuNjc4LTEwLjQ0OC0xMC40NDgtMTAuNDQ4DQoJYy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4djAuNjUxQzM2OS44ODEsMTc4LjEzOCwzNzQuNTU4LDE4Mi44MTYsMzgwLjMyOCwxODIuODE2eiIvPg0KPHBhdGggZD0iTTQ0Mi40OTMsMTY0LjAxYzUuNzY5LDAsMTAuNDQ4LTQuNjc3LDEwLjQ0OC0xMC40NDh2LTAuNjUxYzAtNS43Ny00LjY3OC0xMC40NDgtMTAuNDQ4LTEwLjQ0OHMtMTAuNDQ4LDQuNjc3LTEwLjQ0OCwxMC40NDgNCgl2MC42NTFDNDMyLjA0NSwxNTkuMzMyLDQzNi43MjIsMTY0LjAxLDQ0Mi40OTMsMTY0LjAxeiIvPg0KPHBhdGggZD0iTTE2MS40NDgsODMuOTI0Yy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4djAuNjUxYzAsNS43Nyw0LjY3OSwxMC40NDgsMTAuNDQ4LDEwLjQ0OHMxMC40NDgtNC42NzcsMTAuNDQ4LTEwLjQ0OA0KCXYtMC42NTFDMTcxLjg5Niw4OC42MDIsMTY3LjIxNyw4My45MjQsMTYxLjQ0OCw4My45MjR6Ii8+DQo8cGF0aCBkPSJNMjIzLjYxMiwxMDIuNzNjLTUuNzY5LDAtMTAuNDQ4LDQuNjc3LTEwLjQ0OCwxMC40NDh2MC42NTFjMCw1Ljc3LDQuNjc5LDEwLjQ0OCwxMC40NDgsMTAuNDQ4czEwLjQ0OC00LjY3NywxMC40NDgtMTAuNDQ4DQoJdi0wLjY1MUMyMzQuMDYsMTA3LjQwOCwyMjkuMzgxLDEwMi43MywyMjMuNjEyLDEwMi43M3oiLz4NCjxwYXRoIGQ9Ik0yODUuNzc2LDgzLjkyNGMtNS43NjksMC0xMC40NDgsNC42NzctMTAuNDQ4LDEwLjQ0OHYwLjY1MWMwLDUuNzcsNC42NzksMTAuNDQ4LDEwLjQ0OCwxMC40NDhzMTAuNDQ4LTQuNjc3LDEwLjQ0OC0xMC40NDgNCgl2LTAuNjUxQzI5Ni4yMjQsODguNjAyLDI5MS41NDUsODMuOTI0LDI4NS43NzYsODMuOTI0eiIvPg0KPHBhdGggZD0iTTM1OC4zODgsMTEzLjgyOXYtMC42NTFjMC01Ljc3LTQuNjc5LTEwLjQ0OC0xMC40NDgtMTAuNDQ4cy0xMC40NDgsNC42NzctMTAuNDQ4LDEwLjQ0OHYwLjY1MQ0KCWMwLDUuNzcsNC42NzgsMTAuNDQ4LDEwLjQ0OCwxMC40NDhTMzU4LjM4OCwxMTkuNTk5LDM1OC4zODgsMTEzLjgyOXoiLz4NCjxwYXRoIGQ9Ik0xODMuMjE0LDM3Mi4wNTNoLTAuMzkyYy01Ljc2OSwwLTEwLjQ0OCw0LjY3Ny0xMC40NDgsMTAuNDQ4czQuNjc4LDEwLjQ0OCwxMC40NDgsMTAuNDQ4aDAuMzkyDQoJYzUuNzY5LDAsMTAuNDQ4LTQuNjc3LDEwLjQ0OC0xMC40NDhTMTg4Ljk4MywzNzIuMDUzLDE4My4yMTQsMzcyLjA1M3oiLz4NCjxwYXRoIGQ9Ik0zNzEuMzUsMjQxLjM3NGgwLjMyN2M1Ljc2OSwwLDEwLjQ0OC00LjY3NywxMC40NDgtMTAuNDQ4cy00LjY3OS0xMC40NDgtMTAuNDQ4LTEwLjQ0OGgtMC4zMjcNCgljLTUuNzY5LDAtMTAuNDQ4LDQuNjc3LTEwLjQ0OCwxMC40NDhTMzY1LjU4LDI0MS4zNzQsMzcxLjM1LDI0MS4zNzR6Ii8+DQo8L3N2Zz4=" alt="" style="width: 40px; height: 40px;">
+    </div>
+
+
+    <div class="main-content">
+        <h1>UGS Remastered</h1>
+        <div style="display: flex; justify-content: center; margin-bottom: 30px;">
+            <input type="text" id="searchInput" placeholder="Search games..." style="width: 100%; max-width: 600px; padding: 12px 16px; font-size: 16px; border: none; border-radius: 8px; background: rgba(255,255,255,0.95); color: #333; outline: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        </div>
+    <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
+    
+    </h2>
+    <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
+    
+    </h2>
+
+        
+        <div id="sections-container">
+        </div>
+    </div>
+
+    <script>
+// to add more things \/ to ugs remastered.   i tried doing comments up  there but it would not work :(
+const customItems = [
+  {
+    name: "Geometry Dash",
+    base64: "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuLVVTIj4KCjxoZWFkPgogICAgPGJhc2UgaHJlZj0iaHR0cHM6Ly9yYXdjZG4uZ2l0aGFjay5jb20vZ2VuaXp5L2dvb2dsZS1jbGFzcy9tYWluL2dkbGl0ZS8iPgogICAgPHRpdGxlPkdlb21ldHJ5IERhc2g8L3RpdGxlPgogICAgPGxpbmsgcmVsPSJpY29uIiB0eXBlPSJpbWFnZS9wbmciIGhyZWY9Imh0dHBzOi8vZTMzMzRhZmQuY2YtbmF0ZS5wYWdlcy5kZXYvMC9nL2dlb2Rhc2gvZ2FtZS9zcGxhc2gucG5nIj4KICAgIDxtZXRhIG5hbWU9ImRlc2NyaXB0aW9uIiBjb250ZW50PSJQbGF5IEdlb21ldHJ5IERhc2ggTGl0ZSBPbmxpbmUgRm9yIEZyZWUgb24gQ2hyb21lYm9vaywgUEMsIFdpbmRvd3MsIERlc2t0b3AgaW4gQ2hyb21lIGFuZCBtb2Rlcm4gYnJvd3NlcnMuIj4KICAgIDxsaW5rIHJlbD0iY2Fub25pY2FsIiBocmVmPSJodHRwczovL2dhbWVjb21ldHMuY29tL2dhbWUvZ2VvbWV0cnktZGFzaC1saXRlLyIgLz4KICAgIDxtZXRhIG5hbWU9InJvYm90cyIgY29udGVudD0ibm9pbmRleCwgbm9mb2xsb3ciPgogICAgPG1ldGEgY2hhcnNldD0idXRmLTgiPgogICAgPG1ldGEgaHR0cC1lcXVpdj0iWC1VQS1Db21wYXRpYmxlIiBjb250ZW50PSJJRT1lZGdlIj4KICAgIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MSI+CiAgICA8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9InRoZW1lcy9nZW9tZXRyeWRhc2hsaXRlLmlvL3JzL2Nzcy9ob21lLmNzcz92PTEiPgo8L2hlYWQ+CjxtZXRhIG5hbWU9ImNmLTJmYS12ZXJpZnkiIGNvbnRlbnQ9Ikdwb2loaGhTUlFrbmVoTFFrRXRYTSI+Cgo8Ym9keT4KICAgIDxzdHlsZT4KICAgICAgICBodG1sIHsKICAgICAgICAgICAgYm94LXNpemluZzogYm9yZGVyLWJveDsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgKiwKICAgICAgICAqOmJlZm9yZSwKICAgICAgICAqOmFmdGVyIHsKICAgICAgICAgICAgYm94LXNpemluZzogaW5oZXJpdDsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgYm9keSB7CiAgICAgICAgICAgIG1hcmdpbjogMDsKICAgICAgICAgICAgYmFja2dyb3VuZC1pbWFnZTogbGluZWFyLWdyYWRpZW50KHJnYigwLCAwLCAwKSwgcmdiKDAsIDEwMiwgMjU1KSk7CiAgICAgICAgICAgIG92ZXJmbG93OiBoaWRkZW47CiAgICAgICAgfQogICAgICAgIAogICAgICAgICNnYW1lQ29udGFpbmVyIHsKICAgICAgICAgICAgd2lkdGg6IDEwMHZ3OwogICAgICAgICAgICBoZWlnaHQ6IDEwMHZoOwogICAgICAgIH0KICAgICAgICAKICAgICAgICBjYW52YXMgewogICAgICAgICAgICB3aWR0aDogMTAwJTsKICAgICAgICAgICAgaGVpZ2h0OiAxMDAlOwogICAgICAgICAgICBkaXNwbGF5OiBibG9jazsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgY2FudmFzKyogewogICAgICAgICAgICB6LWluZGV4OiAyOwogICAgICAgIH0KICAgICAgICAKICAgICAgICAuY29udGFpbmVyIHsKICAgICAgICAgICAgbWF4LXdpZHRoOiAxNjAwcHg7CiAgICAgICAgICAgIHBvc2l0aW9uOiByZWxhdGl2ZTsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLnBvc0ltZyB7CiAgICAgICAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTsKICAgICAgICAgICAgdG9wOiAwOwogICAgICAgICAgICB3aWR0aDogMTAwJTsKICAgICAgICAgICAgaGVpZ2h0OiAxMDAlOwogICAgICAgIH0KICAgICAgICAKICAgICAgICAubG9nbyB7CiAgICAgICAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTsKICAgICAgICAgICAgZGlzcGxheTogYmxvY2s7CiAgICAgICAgICAgIG1heC13aWR0aDogMTAwdnc7CiAgICAgICAgICAgIG1heC1oZWlnaHQ6IDcwdmg7CiAgICAgICAgICAgIHRvcDogMzAwcHg7CiAgICAgICAgfQogICAgICAgIAogICAgICAgIC5wb3NfcHJvZ3Jlc3MgewogICAgICAgICAgICBwb3NpdGlvbjogYWJzb2x1dGU7CiAgICAgICAgICAgIGJvdHRvbTogMTUlOwogICAgICAgICAgICB3aWR0aDogMTAwJTsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLnByb2dyZXNzIHsKICAgICAgICAgICAgbWFyZ2luOiAxLjVlbSBhdXRvOwogICAgICAgICAgICBtYXgtd2lkdGg6IDQzNnB4OwogICAgICAgICAgICBoZWlnaHQ6IGF1dG87CiAgICAgICAgICAgIGRpc3BsYXk6IG5vbmU7CiAgICAgICAgICAgIHBvc2l0aW9uOiByZWxhdGl2ZTsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLmZ1bGwgewogICAgICAgICAgICB3aWR0aDogOTclOwogICAgICAgICAgICB0cmFuc2Zvcm0tb3JpZ2luOiB0b3AgbGVmdDsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLmJveF9wcm9jZXNzIHsKICAgICAgICAgICAgd2lkdGg6IDEwMCU7CiAgICAgICAgfQogICAgICAgIAogICAgICAgIC5wcm9jZXNzIHsKICAgICAgICAgICAgd2lkdGg6IDk4JTsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLnByb2dyZXNzIC5wb3NmdWxsLAogICAgICAgIC5wcm9ncmVzcyAucG9zYm94IHsKICAgICAgICAgICAgcG9zaXRpb246IGFic29sdXRlOwogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyOwogICAgICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IGNlbnRlcjsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLnByb2dyZXNzIC5wb3NmdWxsIHsKICAgICAgICAgICAgdG9wOiA4cHg7CiAgICAgICAgICAgIHotaW5kZXg6IDE7CiAgICAgICAgfQogICAgICAgIAogICAgICAgIC5wcm9ncmVzcyAucG9zYm94IHsKICAgICAgICAgICAgdG9wOiAwOwogICAgICAgICAgICB6LWluZGV4OiAyOwogICAgICAgIH0KICAgICAgICAKICAgICAgICAjbG9hZGVyIHsKICAgICAgICAgICAgcG9zaXRpb246IGFic29sdXRlOwogICAgICAgICAgICBsZWZ0OiAwOwogICAgICAgICAgICB0b3A6IDA7CiAgICAgICAgICAgIHdpZHRoOiAxMDAlOwogICAgICAgICAgICBoZWlnaHQ6IDEwMCU7CiAgICAgICAgICAgIGRpc3BsYXk6IGZsZXg7CiAgICAgICAgICAgIGZsZXgtZGlyZWN0aW9uOiBjb2x1bW47CiAgICAgICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7CiAgICAgICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyOwogICAgICAgICAgICBiYWNrZ3JvdW5kLWltYWdlOiBsaW5lYXItZ3JhZGllbnQocmdiKDAsIDAsIDApLCByZ2IoMCwgMTAyLCAyNTUpKTsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLnBvc19zcGlubmVyIHsKICAgICAgICAgICAgcG9zaXRpb246IGFic29sdXRlOwogICAgICAgICAgICB0b3A6IDcwJTsKICAgICAgICAgICAgbGVmdDogNTAlOwogICAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZSgtMzAlLCAtNTAlKTsKICAgICAgICB9CiAgICAgICAgCiAgICAgICAgLnNwaW5uZXIsCiAgICAgICAgLnNwaW5uZXI6YWZ0ZXIgewogICAgICAgICAgICBkaXNwbGF5OiBub25lOwogICAgICAgICAgICBib3JkZXItcmFkaXVzOiA1MCU7CiAgICAgICAgICAgIHdpZHRoOiA1ZW07CiAgICAgICAgICAgIGhlaWdodDogNWVtOwogICAgICAgIH0KICAgICAgICAKICAgICAgICAuc3Bpbm5lciB7CiAgICAgICAgICAgIG1hcmdpbjogMTBweDsKICAgICAgICAgICAgZm9udC1zaXplOiAxMHB4OwogICAgICAgICAgICBwb3NpdGlvbjogcmVsYXRpdmU7CiAgICAgICAgICAgIHRleHQtaW5kZW50OiAtOTk5OWVtOwogICAgICAgICAgICBib3JkZXItdG9wOiAxLjFlbSBzb2xpZCByZ2JhKDI1NSwgMjU1LCAyNTUsIDAuMik7CiAgICAgICAgICAgIGJvcmRlci1yaWdodDogMS4xZW0gc29saWQgcmdiYSgyNTUsIDI1NSwgMjU1LCAwLjIpOwogICAgICAgICAgICBib3JkZXItYm90dG9tOiAxLjFlbSBzb2xpZCByZ2JhKDI1NSwgMjU1LCAyNTUsIDAuMik7CiAgICAgICAgICAgIGJvcmRlci1sZWZ0OiAxLjFlbSBzb2xpZCAjZmZmZmZmOwogICAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZVooMCk7CiAgICAgICAgICAgIGFuaW1hdGlvbjogc3Bpbm5lci1zcGluIDEuMXMgaW5maW5pdGUgbGluZWFyOwogICAgICAgIH0KICAgICAgICAKICAgICAgICBAa2V5ZnJhbWVzIHNwaW5uZXItc3BpbiB7CiAgICAgICAgICAgIDAlIHsKICAgICAgICAgICAgICAgIHRyYW5zZm9ybTogcm90YXRlKDBkZWcpOwogICAgICAgICAgICB9CiAgICAgICAgICAgIDEwMCUgewogICAgICAgICAgICAgICAgdHJhbnNmb3JtOiByb3RhdGUoMzYwZGVnKTsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIDwvc3R5bGU+CiAgICA8ZGl2IGlkPSJnYW1lQ29udGFpbmVyIj48L2Rpdj4KICAgIDxkaXYgaWQ9ImxvYWRlciI+PGltZyBjbGFzcz0ibG9nbyIgc3JjPSJpbWFnZS9sb2FkaW5nLnBuZz92PTEiPgogICAgICAgIDxkaXYgY2xhc3M9InNwaW5uZXIiPjwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9IiBwb3NfcHJvZ3Jlc3MiPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJwcm9ncmVzcyI+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJwb3NmdWxsIj48aW1nIGNsYXNzPSJmdWxsIiBzcmM9ImltYWdlL3Byb2Nlc3NfYmFyX2JhY2sucG5nIj48L2Rpdj4KICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InBvc2JveCI+PGltZyBjbGFzcz0iYm94X3Byb2Nlc3MiIHNyYz0iaW1hZ2UvcHJvY2Vzc19iYXJfZnJvbnQucG5nIj48L2Rpdj4KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9kaXY+CiAgICAgICAgPHNjcmlwdCBzcmM9IkJ1aWxkL1VuaXR5TG9hZGVyLmpzIj48L3NjcmlwdD4KICAgICAgICA8c2NyaXB0PgogICAgICAgICAgICB2YXIgZ2FtZUluc3RhbmNlID0gVW5pdHlMb2FkZXIuaW5zdGFudGlhdGUoImdhbWVDb250YWluZXIiLCAiQnVpbGQvR2VvbWV0cnlEYXNoTGl0ZS5qc29uIiwgewogICAgICAgICAgICAgICAgb25Qcm9ncmVzczogVW5pdHlQcm9ncmVzcwogICAgICAgICAgICB9KTsKCiAgICAgICAgICAgIGZ1bmN0aW9uIFVuaXR5UHJvZ3Jlc3MoZ2FtZUluc3RhbmNlLCBwcm9ncmVzcykgewogICAgICAgICAgICAgICAgaWYgKCFnYW1lSW5zdGFuY2UuTW9kdWxlKSB7CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgY29uc3QgbG9hZGVyID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcigiI2xvYWRlciIpOwogICAgICAgICAgICAgICAgaWYgKCFnYW1lSW5zdGFuY2UucHJvZ3Jlc3MpIHsKICAgICAgICAgICAgICAgICAgICBjb25zdCBwcm9ncmVzcyA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoIiNsb2FkZXIgLnByb2dyZXNzIik7CiAgICAgICAgICAgICAgICAgICAgcHJvZ3Jlc3Muc3R5bGUuZGlzcGxheSA9ICJibG9jayI7CiAgICAgICAgICAgICAgICAgICAgZ2FtZUluc3RhbmNlLnByb2dyZXNzID0gcHJvZ3Jlc3MucXVlcnlTZWxlY3RvcigiLmZ1bGwiKTsKICAgICAgICAgICAgICAgICAgICBsb2FkZXIucXVlcnlTZWxlY3RvcigiLnNwaW5uZXIiKS5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZ2FtZUluc3RhbmNlLnByb2dyZXNzLnN0eWxlLnRyYW5zZm9ybSA9IGBzY2FsZVgoJHtwcm9ncmVzc30pYDsKICAgICAgICAgICAgICAgIGlmIChwcm9ncmVzcyA9PT0gMSAmJiAhZ2FtZUluc3RhbmNlLnJlbW92ZVRpbWVvdXQpIHsKICAgICAgICAgICAgICAgICAgICBnYW1lSW5zdGFuY2UucmVtb3ZlVGltZW91dCA9IHNldFRpbWVvdXQoZnVuY3Rpb24oKSB7CiAgICAgICAgICAgICAgICAgICAgICAgIGxvYWRlci5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogICAgICAgICAgICAgICAgICAgIH0sIDIwMDApOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgPC9zY3JpcHQ+CiAgICAgICAgPHNjcmlwdD4KICAgICAgICAgICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignRE9NQ29udGVudExvYWRlZCcsIGZ1bmN0aW9uKCkgewogICAgICAgICAgICAgICAgbGV0IGJ1dHRvbmRpdiA9IGRvY3VtZW50LmdldEVsZW1lbnRzQnlUYWdOYW1lKCdidXR0b24nKTsKICAgICAgICAgICAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgYnV0dG9uZGl2Lmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICAgICAgICAgICAgaWYgKGJ1dHRvbmRpdltpXS5pbm5lckhUTUwgPT0gIk9LIikgewogICAgICAgICAgICAgICAgICAgICAgICBidXR0b25kaXZbaV0uY2xpY2soKTsKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uKCkgewogICAgICAgICAgICAgICAgICAgIGxldCBidXR0b25vayA9IGRvY3VtZW50LmdldEVsZW1lbnRzQnlUYWdOYW1lKCdidXR0b24nKTsKICAgICAgICAgICAgICAgICAgICBmb3IgKGxldCBpID0gMDsgaSA8IGJ1dHRvbmRpdi5sZW5ndGg7IGkrKykgewogICAgICAgICAgICAgICAgICAgICAgICBpZiAoYnV0dG9ub2tbaV0uaW5uZXJIVE1MID09ICJPSyIpIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGJ1dHRvbm9rW2ldLmNsaWNrKCk7CiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9LCAxMDAwKTsKICAgICAgICAgICAgfSk7CiAgICAgICAgPC9zY3JpcHQ+CiAgICAgICAgPHNjcmlwdCBzcmM9InRoZW1lcy9nZW9tZXRyeWRhc2hsaXRlLmlvL3JzL2pzL2pxdWVyeS0zLjQuMS5taW4uanMiPjwvc2NyaXB0PgogICAgICAgIDxzY3JpcHQ+CiAgICAgICAgICAgIGZ1bmN0aW9uIFRvZ2dsZUluZm8oKSB7CiAgICAgICAgICAgICAgICBpZiAoJCgnYnV0dG9uLmhpZGUtbWFpbi1wYW5lbCcpLmNoaWxkcmVuKCdpJylbMF0udGV4dENvbnRlbnQgIT0gJ0luZm8nKSB7CiAgICAgICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwiKS5jc3MoJ3dpZHRoJywgJzBweCcpOwogICAgICAgICAgICAgICAgICAgICQoImRpdi5tYWluLXBhbmVsLWFkcyIpLmNzcygnZGlzcGxheScsICdub25lJyk7CiAgICAgICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwtY29udGVudCIpLmNzcygnZGlzcGxheScsICdub25lJyk7CiAgICAgICAgICAgICAgICAgICAgJCgnYnV0dG9uLmhpZGUtbWFpbi1wYW5lbCcpLmNoaWxkcmVuKCdpJykuaHRtbCgnSW5mbycpOwogICAgICAgICAgICAgICAgICAgIGNvbnNvbGUubG9nKCdJbmZvJyk7CiAgICAgICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAgICAgICAgICQoImRpdi5tYWluLXBhbmVsIikuY3NzKCd3aWR0aCcsICQoImRpdi5tYWluLXBhbmVsIikuY3NzKCdtYXgtd2lkdGgnKSk7CiAgICAgICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwtYWRzIikuY3NzKCdkaXNwbGF5JywgJ2Jsb2NrJyk7CiAgICAgICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwtY29udGVudCIpLmNzcygnZGlzcGxheScsICdibG9jaycpOwogICAgICAgICAgICAgICAgICAgICQoJ2J1dHRvbi5oaWRlLW1haW4tcGFuZWwnKS5jaGlsZHJlbignaScpLmh0bWwoJz4+Jyk7CiAgICAgICAgICAgICAgICAgICAgY29uc29sZS5sb2coJz4+Jyk7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGZ1bmN0aW9uIFNob3dJbmZvKCkgewogICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwiKS5jc3MoJ3dpZHRoJywgJCgiZGl2Lm1haW4tcGFuZWwiKS5jc3MoJ21heC13aWR0aCcpKTsKICAgICAgICAgICAgICAgICQoImRpdi5tYWluLXBhbmVsLWFkcyIpLmNzcygnZGlzcGxheScsICdibG9jaycpOwogICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwtY29udGVudCIpLmNzcygnZGlzcGxheScsICdibG9jaycpOwogICAgICAgICAgICAgICAgJCgnYnV0dG9uLmhpZGUtbWFpbi1wYW5lbCcpLmNoaWxkcmVuKCdpJykuaHRtbCgnPj4nKTsKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZnVuY3Rpb24gSGlkZUluZm8oKSB7CiAgICAgICAgICAgICAgICAkKCJkaXYubWFpbi1wYW5lbCIpLmNzcygnd2lkdGgnLCAnMHB4Jyk7CiAgICAgICAgICAgICAgICAkKCJkaXYubWFpbi1wYW5lbC1hZHMiKS5jc3MoJ2Rpc3BsYXknLCAnbm9uZScpOwogICAgICAgICAgICAgICAgJCgiZGl2Lm1haW4tcGFuZWwtY29udGVudCIpLmNzcygnZGlzcGxheScsICdub25lJyk7CiAgICAgICAgICAgICAgICAkKCdidXR0b24uaGlkZS1tYWluLXBhbmVsJykuY2hpbGRyZW4oJ2knKS5odG1sKCdJbmZvJyk7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgJCgnYnV0dG9uLmhpZGUtbWFpbi1wYW5lbCcpLmNsaWNrKGZ1bmN0aW9uKCkgewogICAgICAgICAgICAgICAgY29uc29sZS5sb2coJ2EnKTsKICAgICAgICAgICAgICAgIFRvZ2dsZUluZm8oKTsKICAgICAgICAgICAgfSk7CiAgICAgICAgPC9zY3JpcHQ+CjwvYm9keT4KCjwvaHRtbD4="
+  },
+  {
+    name: "BuckShot Roulette frfr",
+    base64: "PCFET0NUWVBFIGh0bWw+DQo8aHRtbCBsYW5nPSJlbiI+DQoNCjxoZWFkPg0KICAgIDxiYXNlIGhyZWY9Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9naC9nZW5penkvd2ViLXBvcnRAbWFpbi9idWNrc2hvdC1yb3VsZXR0ZS8iPg0KICAgIDxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4NCiAgICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCB1c2VyLXNjYWxhYmxlPW5vLCBpbml0aWFsLXNjYWxlPTEuMCI+DQogICAgPHRpdGxlPkJ1Y2tzaG90IFJvdWxldHRlPC90aXRsZT4NCiAgICA8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9InN0eWxlLmNzcyI+DQogICAgPGxpbmsgaWQ9Ii1nZC1lbmdpbmUtaWNvbiIgcmVsPSJpY29uIiB0eXBlPSJpbWFnZS9wbmciIGhyZWY9ImJ1Y2tzaG90LXJvdWxldHRlLmljb24ucG5nIiAvPg0KICAgIDxsaW5rIHJlbD0iYXBwbGUtdG91Y2gtaWNvbiIgaHJlZj0iYnVja3Nob3Qtcm91bGV0dGUuYXBwbGUtdG91Y2gtaWNvbi5wbmciIC8+DQo8L2hlYWQ+DQoNCjxib2R5Pg0KICAgIDxzY3JpcHQgc3JjPSJtYWluLmpzIiBkZWZlcj48L3NjcmlwdD4NCiAgICA8ZGl2IGlkPSJsb2FkaW5nLXRleHQiIHN0eWxlPSJjb2xvcjogd2hpdGU7IGZvbnQtZmFtaWx5OiBjdXJzaXZlOyBmb250LXNpemU6IDQ4cHg7IHRleHQtYWxpZ246IGNlbnRlcjsgbWFyZ2luLXRvcDogMjBweDsiPkxPQURJTkcuLi48L2Rpdj4NCiAgICA8Y2FudmFzIGlkPSJjYW52YXMiPiBZb3VyIGJyb3dzZXIgZG9lcyBub3Qgc3VwcG9ydCB0aGUgY2FudmFzIHRhZy4gPC9jYW52YXM+DQogICAgPG5vc2NyaXB0PiBZb3VyIGJyb3dzZXIgZG9lcyBub3Qgc3VwcG9ydCBKYXZhU2NyaXB0LiA8L25vc2NyaXB0Pg0KICAgIDxkaXYgaWQ9InN0YXR1cyI+DQogICAgICAgIDxpbWcgaWQ9InN0YXR1cy1zcGxhc2giIGNsYXNzPSJzaG93LWltYWdlLS10cnVlIGZ1bGxzaXplLS10cnVlIHVzZS1maWx0ZXItLXRydWUiIHNyYz0iYnVja3Nob3Qtcm91bGV0dGUucG5nIiBhbHQ9IiI+DQogICAgICAgIDxwcm9ncmVzcyBpZD0ic3RhdHVzLXByb2dyZXNzIj48L3Byb2dyZXNzPg0KICAgICAgICA8ZGl2IGlkPSJzdGF0dXMtbm90aWNlIj48L2Rpdj4NCiAgICA8L2Rpdj4NCiAgICA8c2NyaXB0IHNyYz0iYnVja3Nob3Qtcm91bGV0dGUuanMiIGRlZmVyPjwvc2NyaXB0Pg0KICAgIDxzY3JpcHQgZGVmZXI+DQogICAgICAgIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ0RPTUNvbnRlbnRMb2FkZWQnLCBmdW5jdGlvbigpIHsNCiAgICAgICAgICAgIGluaXRpYWxpemVHYW1lKCk7DQogICAgICAgIH0pOw0KDQogICAgICAgIGZ1bmN0aW9uIGluaXRpYWxpemVHYW1lKCkgew0KICAgICAgICAgICAgY29uc3QgR09ET1RfQ09ORklHID0gew0KICAgICAgICAgICAgImFyZ3MiOiBbXSwNCiAgICAgICAgICAgICJjYW52YXNSZXNpemVQb2xpY3kiOiAyLA0KICAgICAgICAgICAgImVuc3VyZUNyb3NzT3JpZ2luSXNvbGF0aW9uSGVhZGVycyI6IGZhbHNlLA0KICAgICAgICAgICAgImV4ZWN1dGFibGUiOiAiYnVja3Nob3Qtcm91bGV0dGUiLA0KICAgICAgICAgICAgImV4cGVyaW1lbnRhbFZLIjogZmFsc2UsDQogICAgICAgICAgICAiZmlsZVNpemVzIjogew0KICAgICAgICAgICAgICAgICJidWNrc2hvdC1yb3VsZXR0ZS5wY2siOiAzNDQ3MDU3OTIsDQogICAgICAgICAgICAgICAgImJ1Y2tzaG90LXJvdWxldHRlLndhc20iOiA0MzQ0NDI2MQ0KICAgICAgICAgICAgfSwNCiAgICAgICAgICAgICJmb2N1c0NhbnZhcyI6IGZhbHNlLA0KICAgICAgICAgICAgImdkZXh0ZW5zaW9uTGlicyI6IFtdDQogICAgICAgIH07DQogICAgICAgIGNvbnN0IEdPRE9UX1RIUkVBRFNfRU5BQkxFRCA9IGZhbHNlOw0KICAgICAgICBjb25zdCBlbmdpbmUgPSBuZXcgRW5naW5lKEdPRE9UX0NPTkZJRyk7DQoNCiAgICAgICAgZnVuY3Rpb24gcnVuKCkgew0KICAgICAgICAgICAgY29uc3QgbG9hZGluZ1RleHQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9hZGluZy10ZXh0Jyk7DQogICAgICAgICAgICBjb25zdCBzdGF0dXNPdmVybGF5ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0YXR1cycpOw0KICAgICAgICAgICAgY29uc3Qgc3RhdHVzUHJvZ3Jlc3MgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3RhdHVzLXByb2dyZXNzJyk7DQogICAgICAgICAgICBjb25zdCBzdGF0dXNOb3RpY2UgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3RhdHVzLW5vdGljZScpOw0KICAgICAgICAgICAgbG9hZGluZ1RleHQucmVtb3ZlKCk7DQogICAgICAgICAgICBsZXQgaW5pdGlhbGl6aW5nID0gdHJ1ZTsNCiAgICAgICAgICAgIGxldCBzdGF0dXNNb2RlID0gJyc7DQoNCiAgICAgICAgICAgIGZ1bmN0aW9uIHNldFN0YXR1c01vZGUobW9kZSkgew0KICAgICAgICAgICAgICAgIGlmIChzdGF0dXNNb2RlID09PSBtb2RlIHx8ICFpbml0aWFsaXppbmcpIHsNCiAgICAgICAgICAgICAgICAgICAgcmV0dXJuOw0KICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgICBpZiAobW9kZSA9PT0gJ2hpZGRlbicpIHsNCiAgICAgICAgICAgICAgICAgICAgc3RhdHVzT3ZlcmxheS5yZW1vdmUoKTsNCiAgICAgICAgICAgICAgICAgICAgaW5pdGlhbGl6aW5nID0gZmFsc2U7DQogICAgICAgICAgICAgICAgICAgIHJldHVybjsNCiAgICAgICAgICAgICAgICB9DQogICAgICAgICAgICAgICAgc3RhdHVzT3ZlcmxheS5zdHlsZS52aXNpYmlsaXR5ID0gJ3Zpc2libGUnOw0KICAgICAgICAgICAgICAgIHN0YXR1c1Byb2dyZXNzLnN0eWxlLmRpc3BsYXkgPSBtb2RlID09PSAncHJvZ3Jlc3MnID8gJ2Jsb2NrJyA6ICdub25lJzsNCiAgICAgICAgICAgICAgICBzdGF0dXNOb3RpY2Uuc3R5bGUuZGlzcGxheSA9IG1vZGUgPT09ICdub3RpY2UnID8gJ2Jsb2NrJyA6ICdub25lJzsNCiAgICAgICAgICAgICAgICBzdGF0dXNNb2RlID0gbW9kZTsNCiAgICAgICAgICAgIH0NCg0KICAgICAgICAgICAgZnVuY3Rpb24gc2V0U3RhdHVzTm90aWNlKHRleHQpIHsNCiAgICAgICAgICAgICAgICB3aGlsZSAoc3RhdHVzTm90aWNlLmxhc3RDaGlsZCkgew0KICAgICAgICAgICAgICAgICAgICBzdGF0dXNOb3RpY2UucmVtb3ZlQ2hpbGQoc3RhdHVzTm90aWNlLmxhc3RDaGlsZCk7DQogICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICAgIGNvbnN0IGxpbmVzID0gdGV4dC5zcGxpdCgnXG4nKTsNCiAgICAgICAgICAgICAgICBsaW5lcy5mb3JFYWNoKChsaW5lKSA9PiB7DQogICAgICAgICAgICAgICAgICAgIHN0YXR1c05vdGljZS5hcHBlbmRDaGlsZChkb2N1bWVudC5jcmVhdGVUZXh0Tm9kZShsaW5lKSk7DQogICAgICAgICAgICAgICAgICAgIHN0YXR1c05vdGljZS5hcHBlbmRDaGlsZChkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdicicpKTsNCiAgICAgICAgICAgICAgICB9KTsNCiAgICAgICAgICAgIH0NCg0KICAgICAgICAgICAgZnVuY3Rpb24gZGlzcGxheUZhaWx1cmVOb3RpY2UoZXJyKSB7DQogICAgICAgICAgICAgICAgY29uc29sZS5lcnJvcihlcnIpOw0KICAgICAgICAgICAgICAgIGlmIChlcnIgaW5zdGFuY2VvZiBFcnJvcikgew0KICAgICAgICAgICAgICAgICAgICBzZXRTdGF0dXNOb3RpY2UoZXJyLm1lc3NhZ2UpOw0KICAgICAgICAgICAgICAgIH0gZWxzZSBpZiAodHlwZW9mIGVyciA9PT0gJ3N0cmluZycpIHsNCiAgICAgICAgICAgICAgICAgICAgc2V0U3RhdHVzTm90aWNlKGVycik7DQogICAgICAgICAgICAgICAgfSBlbHNlIHsNCiAgICAgICAgICAgICAgICAgICAgc2V0U3RhdHVzTm90aWNlKCdBbiB1bmtub3duIGVycm9yIG9jY3VycmVkLicpOw0KICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgICBzZXRTdGF0dXNNb2RlKCdub3RpY2UnKTsNCiAgICAgICAgICAgICAgICBpbml0aWFsaXppbmcgPSBmYWxzZTsNCiAgICAgICAgICAgIH0NCiAgICAgICAgICAgIGNvbnN0IG1pc3NpbmcgPSBFbmdpbmUuZ2V0TWlzc2luZ0ZlYXR1cmVzKHsNCiAgICAgICAgICAgICAgICB0aHJlYWRzOiBHT0RPVF9USFJFQURTX0VOQUJMRUQsDQogICAgICAgICAgICB9KTsNCiAgICAgICAgICAgIGlmIChtaXNzaW5nLmxlbmd0aCAhPT0gMCkgew0KICAgICAgICAgICAgICAgIGlmIChHT0RPVF9DT05GSUdbJ3NlcnZpY2VXb3JrZXInXSAmJiBHT0RPVF9DT05GSUdbJ2Vuc3VyZUNyb3NzT3JpZ2luSXNvbGF0aW9uSGVhZGVycyddICYmICdzZXJ2aWNlV29ya2VyJyBpbiBuYXZpZ2F0b3IpIHsNCiAgICAgICAgICAgICAgICAgICAgbGV0IHNlcnZpY2VXb3JrZXJSZWdpc3RyYXRpb25Qcm9taXNlOw0KICAgICAgICAgICAgICAgICAgICB0cnkgew0KICAgICAgICAgICAgICAgICAgICAgICAgc2VydmljZVdvcmtlclJlZ2lzdHJhdGlvblByb21pc2UgPSBuYXZpZ2F0b3Iuc2VydmljZVdvcmtlci5nZXRSZWdpc3RyYXRpb24oKTsNCiAgICAgICAgICAgICAgICAgICAgfSBjYXRjaCAoZXJyKSB7DQogICAgICAgICAgICAgICAgICAgICAgICBzZXJ2aWNlV29ya2VyUmVnaXN0cmF0aW9uUHJvbWlzZSA9IFByb21pc2UucmVqZWN0KG5ldyBFcnJvcignU2VydmljZSB3b3JrZXIgcmVnaXN0cmF0aW9uIGZhaWxlZC4nKSk7DQogICAgICAgICAgICAgICAgICAgIH0NCiAgICAgICAgICAgICAgICAgICAgLy8gVGhlcmUncyBhIGNoYW5jZSB0aGF0IGluc3RhbGxpbmcgdGhlIHNlcnZpY2Ugd29ya2VyIHdvdWxkIGZpeCB0aGUgaXNzdWUNCiAgICAgICAgICAgICAgICAgICAgUHJvbWlzZS5yYWNlKFsNCiAgICAgICAgICAgICAgICAgICAgICAgIHNlcnZpY2VXb3JrZXJSZWdpc3RyYXRpb25Qcm9taXNlLnRoZW4oKHJlZ2lzdHJhdGlvbikgPT4gew0KICAgICAgICAgICAgICAgICAgICAgICAgICAgIGlmIChyZWdpc3RyYXRpb24gIT0gbnVsbCkgew0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICByZXR1cm4gUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCdTZXJ2aWNlIHdvcmtlciBhbHJlYWR5IGV4aXN0cy4nKSk7DQogICAgICAgICAgICAgICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJldHVybiByZWdpc3RyYXRpb247DQogICAgICAgICAgICAgICAgICAgICAgICB9KS50aGVuKCgpID0+IGVuZ2luZS5pbnN0YWxsU2VydmljZVdvcmtlcigpKSwNCiAgICAgICAgICAgICAgICAgICAgICAgIC8vIEZvciBzb21lIHJlYXNvbiwgYGdldFJlZ2lzdHJhdGlvbigpYCBjYW4gc3RhbGwNCiAgICAgICAgICAgICAgICAgICAgICAgIG5ldyBQcm9taXNlKChyZXNvbHZlKSA9PiB7DQogICAgICAgICAgICAgICAgICAgICAgICAgICAgc2V0VGltZW91dCgoKSA9PiByZXNvbHZlKCksIDIwMDApOw0KICAgICAgICAgICAgICAgICAgICAgICAgfSksDQogICAgICAgICAgICAgICAgICAgIF0pLnRoZW4oKCkgPT4gew0KICAgICAgICAgICAgICAgICAgICAgICAgLy8gUmVsb2FkIGlmIHRoZXJlIHdhcyBubyBlcnJvci4NCiAgICAgICAgICAgICAgICAgICAgICAgIHdpbmRvdy5sb2NhdGlvbi5yZWxvYWQoKTsNCiAgICAgICAgICAgICAgICAgICAgfSkuY2F0Y2goKGVycikgPT4gew0KICAgICAgICAgICAgICAgICAgICAgICAgY29uc29sZS5lcnJvcignRXJyb3Igd2hpbGUgcmVnaXN0ZXJpbmcgc2VydmljZSB3b3JrZXI6JywgZXJyKTsNCiAgICAgICAgICAgICAgICAgICAgfSk7DQogICAgICAgICAgICAgICAgfSBlbHNlIHsNCiAgICAgICAgICAgICAgICAgICAgLy8gRGlzcGxheSB0aGUgbWVzc2FnZSBhcyB1c3VhbA0KICAgICAgICAgICAgICAgICAgICBjb25zdCBtaXNzaW5nTXNnID0gJ0Vycm9yXG5UaGUgZm9sbG93aW5nIGZlYXR1cmVzIHJlcXVpcmVkIHRvIHJ1biBHb2RvdCBwcm9qZWN0cyBvbiB0aGUgV2ViIGFyZSBtaXNzaW5nOlxuJzsNCiAgICAgICAgICAgICAgICAgICAgZGlzcGxheUZhaWx1cmVOb3RpY2UobWlzc2luZ01zZyArIG1pc3Npbmcuam9pbignXG4nKSk7DQogICAgICAgICAgICAgICAgfQ0KICAgICAgICAgICAgfSBlbHNlIHsNCiAgICAgICAgICAgICAgICBzZXRTdGF0dXNNb2RlKCdwcm9ncmVzcycpOw0KICAgICAgICAgICAgICAgIGVuZ2luZS5zdGFydEdhbWUoew0KICAgICAgICAgICAgICAgICAgICAnb25Qcm9ncmVzcyc6IGZ1bmN0aW9uIChjdXJyZW50LCB0b3RhbCkgew0KICAgICAgICAgICAgICAgICAgICAgICAgaWYgKGN1cnJlbnQgPiAwICYmIHRvdGFsID4gMCkgew0KICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0YXR1c1Byb2dyZXNzLnZhbHVlID0gY3VycmVudDsNCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBzdGF0dXNQcm9ncmVzcy5tYXggPSB0b3RhbDsNCiAgICAgICAgICAgICAgICAgICAgICAgIH0gZWxzZSB7DQogICAgICAgICAgICAgICAgICAgICAgICAgICAgc3RhdHVzUHJvZ3Jlc3MucmVtb3ZlQXR0cmlidXRlKCd2YWx1ZScpOw0KICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0YXR1c1Byb2dyZXNzLnJlbW92ZUF0dHJpYnV0ZSgnbWF4Jyk7DQogICAgICAgICAgICAgICAgICAgICAgICB9DQogICAgICAgICAgICAgICAgICAgIH0sDQogICAgICAgICAgICAgICAgfSkudGhlbigoKSA9PiB7DQogICAgICAgICAgICAgICAgICAgIHNldFN0YXR1c01vZGUoJ2hpZGRlbicpOw0KICAgICAgICAgICAgICAgIH0sIGRpc3BsYXlGYWlsdXJlTm90aWNlKTsNCiAgICAgICAgICAgIH0NCiAgICAgICAgfTsNCiAgICAgICAgICAgIHdpbmRvdy5nb2RvdFJ1blN0YXJ0ID0gcnVuOw0KICAgICAgICB9DQogICAgPC9zY3JpcHQ+DQo8L2JvZHk+DQoNCjwvaHRtbD4="
+  },
+  {
+    name: "HTML Viewer",
+    base64: "PCFET0NUWVBFIGh0bWw+DQo8aHRtbCBsYW5nPSJlbiI+DQo8aGVhZD4NCjxtZXRhIGNoYXJzZXQ9IlVURi04Ij4NCjx0aXRsZT5IVE1MIFZpZXdlcjwvdGl0bGU+DQo8c3R5bGU+DQo6cm9vdCB7IC0tYmc6IzFlMWUxZTsgLS1wYW5lbDojMmIyYjJiOyAtLXRleHQ6I2ZmZjsgLS1ib3JkZXI6IzQ0NDsgfQ0KYm9keS5saWdodCB7IC0tYmc6I2Y1ZjVmNTsgLS1wYW5lbDojZmZmOyAtLXRleHQ6IzAwMDsgLS1ib3JkZXI6I2NjYzsgfQ0KYm9keSB7IG1hcmdpbjowOyBiYWNrZ3JvdW5kOnZhcigtLWJnKTsgY29sb3I6dmFyKC0tdGV4dCk7IGZvbnQtZmFtaWx5Om1vbm9zcGFjZTsgaGVpZ2h0OjEwMHZoOyBkaXNwbGF5OmZsZXg7IGZsZXgtZGlyZWN0aW9uOmNvbHVtbjsgfQ0KaGVhZGVyIHsgcGFkZGluZzo2cHg7IGRpc3BsYXk6ZmxleDsgZ2FwOjZweDsgYmFja2dyb3VuZDp2YXIoLS1wYW5lbCk7IGJvcmRlci1ib3R0b206MXB4IHNvbGlkIHZhcigtLWJvcmRlcik7IGZsZXgtd3JhcDp3cmFwOyB9DQpidXR0b24geyBiYWNrZ3JvdW5kOiMwMDc4ZmY7IGJvcmRlcjpub25lOyBjb2xvcjp3aGl0ZTsgcGFkZGluZzo2cHggMTBweDsgY3Vyc29yOnBvaW50ZXI7IH0NCmJ1dHRvbjpob3ZlciB7IG9wYWNpdHk6MC44NTsgfQ0KbWFpbiB7IGZsZXg6MTsgZGlzcGxheTpmbGV4OyB9DQp0ZXh0YXJlYSB7IHdpZHRoOjUwJTsgYmFja2dyb3VuZDp2YXIoLS1wYW5lbCk7IGNvbG9yOnZhcigtLXRleHQpOyBib3JkZXI6bm9uZTsgcGFkZGluZzoxMHB4OyByZXNpemU6bm9uZTsgb3V0bGluZTpub25lOyBmb250LXNpemU6MTRweDsgfQ0KaWZyYW1lIHsgd2lkdGg6NTAlOyBib3JkZXI6bm9uZTsgYmFja2dyb3VuZDp3aGl0ZTsgfQ0KQG1lZGlhIChtYXgtd2lkdGg6ODAwcHgpeyBtYWlue2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjt9IHRleHRhcmVhLGlmcmFtZXt3aWR0aDoxMDAlO2hlaWdodDo1MCU7fSB9DQo8L3N0eWxlPg0KPC9oZWFkPg0KPGJvZHk+DQoNCjxoZWFkZXI+DQogIDxidXR0b24gb25jbGljaz0icnVuKCkiPlJ1bjwvYnV0dG9uPg0KICA8YnV0dG9uIG9uY2xpY2s9InRvZ2dsZUxpdmUoKSI+TGl2ZTwvYnV0dG9uPg0KICA8YnV0dG9uIGlkPSJmdWxsc2NyZWVuQnRuIj5GdWxsc2NyZWVuPC9idXR0b24+DQogIDxidXR0b24gb25jbGljaz0idG9nZ2xlVGhlbWUoKSI+RGFyayAvIExpZ2h0PC9idXR0b24+DQogIDxidXR0b24gb25jbGljaz0ic2F2ZUZpbGUoKSI+U2F2ZTwvYnV0dG9uPg0KICA8bGFiZWw+TG9hZDxpbnB1dCB0eXBlPSJmaWxlIiBoaWRkZW4gb25jaGFuZ2U9ImxvYWRGaWxlKHRoaXMpIj48L2xhYmVsPg0KPC9oZWFkZXI+DQoNCjxtYWluPg0KPHRleHRhcmVhIGlkPSJlZGl0b3IiPg0KPCFET0NUWVBFIGh0bWw+DQo8aHRtbD4NCjxib2R5IHN0eWxlPSJiYWNrZ3JvdW5kOmJsYWNrO2NvbG9yOndoaXRlOyI+DQo8aDE+SGVsbG8gV29ybGQ8L2gxPg0KPHA+VGhpcyBIVE1MIGlzIHJ1bm5pbmcgaW5zaWRlIHRoZSB2aWV3ZXIuPC9wPg0KPGJ1dHRvbiBvbmNsaWNrPSJhbGVydCgnSlMgd29ya3MnKSI+VGVzdCBKUzwvYnV0dG9uPg0KPC9ib2R5Pg0KPC9odG1sPg0KPC90ZXh0YXJlYT4NCjxpZnJhbWUgaWQ9InZpZXdlciIgc2FuZGJveD0iYWxsb3ctc2NyaXB0cyBhbGxvdy1mb3JtcyI+PC9pZnJhbWU+DQo8L21haW4+DQoNCjxzY3JpcHQ+DQpsZXQgbGl2ZSA9IGZhbHNlOw0KbGV0IG5ld1dpbmRvd1JlZiA9IG51bGw7DQoNCmNvbnN0IGVkaXRvciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJlZGl0b3IiKTsNCmNvbnN0IHZpZXdlciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJ2aWV3ZXIiKTsNCmNvbnN0IGZ1bGxzY3JlZW5CdG4gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZnVsbHNjcmVlbkJ0biIpOw0KDQpmdW5jdGlvbiBidWlsZEZ1bGxIVE1MKGNvbnRlbnQpIHsNCiAgaWYgKGNvbnRlbnQudG9Mb3dlckNhc2UoKS5pbmNsdWRlcygiPGh0bWwiKSkgcmV0dXJuIGNvbnRlbnQ7DQogIHJldHVybiBgPCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0iVVRGLTgiPjx0aXRsZT5QcmV2aWV3PC90aXRsZT48L2hlYWQ+PGJvZHk+JHtjb250ZW50fTwvYm9keT48L2h0bWw+YDsNCn0NCg0KZnVuY3Rpb24gcnVuKCkgew0KICB2aWV3ZXIuc3JjZG9jID0gZWRpdG9yLnZhbHVlOw0KfQ0KDQpmdW5jdGlvbiB0b2dnbGVMaXZlKCkgew0KICBsaXZlID0gIWxpdmU7DQogIGFsZXJ0KCJMaXZlIFByZXZpZXc6ICIgKyAobGl2ZSA/ICJPTiIgOiAiT0ZGIikpOw0KfQ0KDQplZGl0b3IuYWRkRXZlbnRMaXN0ZW5lcigiaW5wdXQiLCAoKSA9PiB7DQogIGlmIChsaXZlKSB7DQogICAgcnVuKCk7DQogICAgdXBkYXRlTmV3VGFiKCk7DQogIH0NCn0pOw0KDQpmdW5jdGlvbiB0b2dnbGVUaGVtZSgpIHsNCiAgZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QudG9nZ2xlKCJsaWdodCIpOw0KfQ0KDQovLyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQovLyBORVcgVEFCIFVTSU5HIEJMT0IgTUVUSE9EDQovLyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQpmdWxsc2NyZWVuQnRuLm9uY2xpY2sgPSAoKSA9PiB7DQogIGNvbnN0IGh0bWwgPSBidWlsZEZ1bGxIVE1MKGVkaXRvci52YWx1ZSk7DQogIGNvbnN0IGJsb2IgPSBuZXcgQmxvYihbaHRtbF0sIHsgdHlwZTogInRleHQvaHRtbCIgfSk7DQogIGNvbnN0IHVybCA9IFVSTC5jcmVhdGVPYmplY3RVUkwoYmxvYik7DQoNCiAgLy8gb3BlbiBuZXcgdGFiIHdpdGggYmxvYg0KICBuZXdXaW5kb3dSZWYgPSB3aW5kb3cub3Blbih1cmwsICJfYmxhbmsiKTsNCn07DQoNCi8vIExpdmUgdXBkYXRlIGZvciBuZXcgdGFiIChvcHRpb25hbCkNCmZ1bmN0aW9uIHVwZGF0ZU5ld1RhYigpIHsNCiAgaWYgKG5ld1dpbmRvd1JlZiAmJiAhbmV3V2luZG93UmVmLmNsb3NlZCkgew0KICAgIGNvbnN0IGh0bWwgPSBidWlsZEZ1bGxIVE1MKGVkaXRvci52YWx1ZSk7DQogICAgY29uc3QgYmxvYiA9IG5ldyBCbG9iKFtodG1sXSwgeyB0eXBlOiAidGV4dC9odG1sIiB9KTsNCiAgICBjb25zdCB1cmwgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKGJsb2IpOw0KICAgIG5ld1dpbmRvd1JlZi5sb2NhdGlvbi5ocmVmID0gdXJsOw0KICB9DQp9DQoNCmZ1bmN0aW9uIHNhdmVGaWxlKCkgew0KICBjb25zdCBibG9iID0gbmV3IEJsb2IoW2VkaXRvci52YWx1ZV0sIHsgdHlwZTogInRleHQvaHRtbCIgfSk7DQogIGNvbnN0IGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJhIik7DQogIGEuaHJlZiA9IFVSTC5jcmVhdGVPYmplY3RVUkwoYmxvYik7DQogIGEuZG93bmxvYWQgPSAicGFnZS5odG1sIjsNCiAgYS5jbGljaygpOw0KfQ0KDQpmdW5jdGlvbiBsb2FkRmlsZShpbnB1dCkgew0KICBjb25zdCBmaWxlID0gaW5wdXQuZmlsZXNbMF07DQogIGlmICghZmlsZSkgcmV0dXJuOw0KICBjb25zdCByZWFkZXIgPSBuZXcgRmlsZVJlYWRlcigpOw0KICByZWFkZXIub25sb2FkID0gZSA9PiBlZGl0b3IudmFsdWUgPSBlLnRhcmdldC5yZXN1bHQ7DQogIHJlYWRlci5yZWFkQXNUZXh0KGZpbGUpOw0KfQ0KPC9zY3JpcHQ+DQoNCjwvYm9keT4NCjwvaHRtbD4="
+  }
+];
+
+
+const files = [
+  'cl1',
+  'cl1',
+'cl10bullets',
+'cl10morebullets',
+'cl10minutestildawn',
+'cl12minibattles',
+'cl1on1soccer',
+'cl1v1lol',
+'cl1v1tennis',
+'cl2048',
+'cl2048cupcakes',
+'cl2doom',
+'cl2Dshooting',
+'cl3dash',
+'cl3pandas',
+'cl3pandasbrazil',
+'cl3pandasfantasy',
+'cl3pandasjapan',
+'cl3pandasnight',
+'cl3slices2',
+'cl40xescape',
+'cl4thandgoal',
+'cl500calibercontractz',
+'cl60secondsburgerrun',
+'cl60secondssantarun',
+'cl8ballclassic',
+'cl8ballpool',
+'cl9007199254740992',
+'cl99balls',
+'cl99nightsitf',
+'clabandoned3',
+'clabsolutemadness',
+'clacecombat2',
+'clacecombat3',
+'clacegangstertaxi',
+'clachievementunlocked',
+'clachievmentunlocked',
+'clachievmentunlocked2',
+'clachievmentunlocked3',
+'clachillies',
+'clachillies2',
+'clADarkRoom',
+'cladayintheoffice',
+'clADOFAI',
+'cladvancewars',
+'cladvancewars2',
+'cladventneon',
+'clAdventureCapatalist',
+'cladventurecapitalist',
+'clagariolite',
+'clageofwar',
+'clageofwar2',
+'clagesofconflict',
+'clahoysurvival',
+'clai',
+'clakoopasrevenge',
+'clakoopasrevenge2',
+'clakumanorgaiden',
+'clalienhominid',
+'clalienhominidgba',
+'clalienskyinvasion',
+'clalientransporter',
+'clalienvspredator',
+'clallbossesin1',
+'clallocation',
+'clamaze',
+'clamidstthesky',
+'clamigopancho',
+'clamigopancho2',
+'clamigopancho3',
+'clamigopancho4',
+'clamigopancho5',
+'clamigopancho6',
+'clamigopancho7',
+'clamongus',
+'clamorphous',
+'clancientsins',
+'clangry-birdsspace',
+'clangrybirds-space',
+'clangrybirds',
+'clangrybirdsshowdown',
+'clangrybirdsspace',
+'clanimalcrossingwildworld',
+'clanotherworld',
+'clapotris',
+'clappleshooter',
+'clappleworm',
+'claquaparkio',
+'clarceuslegend',
+'clarcheryworldtour',
+'clarena',
+'clarmormayhem2',
+'clarsonate',
+'clascent',
+'clasmallworldcup',
+'classesmentexaminationque',
+'clasteroids',
+'clasteroidsALT',
+'clattackhole',
+'clavalanche',
+'claviamasters',
+'claviamastersbuggy',
+'clAwesomePirates',
+'clawesomeplanes',
+'clawesometanks',
+'clawesometanks2',
+'clB3313',
+'clbabeltower',
+'clbabychiccoadventure',
+'clbabykaizo',
+'clbabysniperinvietnam',
+'clbackrooms',
+'clbackrooms2D',
+'clbackyardbaseball',
+'clbackyardbaseball09',
+'clbackyardbaseball10',
+'clbackyardsoccer',
+'clbaconmaydie',
+'clbadbodyguards',
+'clbadicecream',
+'clbadmondaysimulator',
+'clbadparenting',
+'clbadpiggies',
+'clbadtimesim',
+'clbadtimesimulator',
+'clbaldidecomp',
+'clbaldisbasics',
+'clbaldisbasicsremaster',
+'clbaldisfunnewschoolultimate',
+'clballblast',
+'clballsandbricks',
+'clballsandbricksgood',
+'clbananasimulator',
+'clbanditgunslingers',
+'clbanjokazooie',
+'clbanjotooie',
+'clbankbreakout2',
+'clbankrobbery2',
+'clbarryhasasecret',
+'clbas',
+'clbaseballbros',
+'clbasketballfrvr',
+'clbasketballlegends',
+'clbasketballstars',
+'clbasketbattle',
+'clbasketbros',
+'clbasketrandom',
+'clbasketrandomgood',
+'clbasketslamdunk2',
+'clbatterup',
+'clbattlekarts',
+'clbattles',
+'clbattlesim',
+'clbattlezone',
+'clbazookaboy',
+'clbballlegend',
+'clbeachboxingsim',
+'clbeamrider',
+'clbearbarians',
+'clbearsus',
+'clben10alienforce',
+'clben10omniverse',
+'clben10protector',
+'clben10racing',
+'clben10ultimatealien',
+'clbergentruck201x',
+'clbfdia5b',
+'clbigicetowertinysquare',
+'clbigneontowertinysquare',
+'clbigshotboxing2',
+'clbigtowertinysquare',
+'clbigtowertinysquare2',
+'clbigtowertinysquare2good',
+'clBig_Time_Butter_Baron',
+'clbindingofisaccsheeptime',
+'clbioevil4',
+'clbitlife',
+'clbitlifeencrypted',
+'clbitplanes',
+'clblackjack',
+'clblackjackbattle',
+'clblackjackhhhh',
+'clblacksmithlab',
+'clblastronaut',
+'clblazedrifter',
+'clbleachvsnaruto',
+'clblightborne',
+'clblobsstory2',
+'clblockblast',
+'clblockcraftparkour',
+'clblockcraftshooter',
+'clblockpost',
+'clblockthepig',
+'clblockydemolitionderby',
+'clblockysnakes',
+'clbloodmoney',
+'clbloodtournament',
+'clbloons',
+'clbloons2',
+'clbloonspp1',
+'clbloonspp2',
+'clbloonspp3',
+'clbloonspp4',
+'clbloonspp5',
+'clbloonsTD1',
+'clbloonsTD2',
+'clbloonsTD3',
+'clbloonsTD4',
+'clbloonsTD5',
+'clbloonsTD6scratch',
+'clbloxorz',
+'clblumgiracers',
+'clBMX2',
+'clbntts',
+'clbobtherobber',
+'clbobtherobber2',
+'clbobtherobber5',
+'clbollybeat',
+'clbomberman',
+'clbomberman2',
+'clbombermanhero',
+'clboomslingers',
+'clbottlecracks',
+'clbottleflip3d',
+'clbounceback',
+'clbouncemasters',
+'clbouncymotors',
+'clBountyOfOne',
+'clbowlalt',
+'clboxhead2playrooms',
+'clboxheadnightmare',
+'clboxinglive-2',
+'clboxinglive2',
+'clboxingrandom',
+'clbrainrot',
+'clbridgerace',
+'clBTD1',
+'clbtd5',
+'clbtts',
+'clbtts2',
+'clbubbleshooter',
+'clbubbleshooterpirate',
+'clbubbletanks',
+'clbubbletanks2',
+'clbubbletanks3',
+'clbubbletanksarenas',
+'clbubbletankstd',
+'clbubsy',
+'clbuckshotroulette',
+'clbuildnowgg',
+'clbunnyland',
+'clburgerandfrights',
+'clburritobison',
+'clburritobison2',
+'clburritobisonlaunchalibre',
+'clburritobisonrevenge',
+'clbushidoblade',
+'clcactusmccoy',
+'clcactusmccoy2',
+'clcannonballs3d',
+'clcannonfodder',
+'clcapybaraclicker',
+'clcarcrash3',
+'clcardrawing',
+'clcareatscar2deluxe',
+'clcarkingarena',
+'clcarmods',
+'clcarstuntsdriving',
+'clCartoonNetworkTableTennisUltimateTournament',
+'clcastlebloodline',
+'clcastlecircleofmoon',
+'clcastlevania',
+'clcastlevania2',
+'clcastlevania3',
+'clcastlevaniaariaofsorrow',
+'clcastlevaniadawnofsorrow',
+'clcastlevanianes',
+'clcastlewarsmodern',
+'clcatmario',
+'clcatmariogood',
+'clcatslovecake2',
+'clcavestory',
+'clceleste',
+'clceleste2',
+'clcellardoor',
+'clchaosfaction2',
+'clcheckers',
+'clcheesechompers3d',
+'clcheshireinachatroom',
+'clchess',
+'clchessclassic',
+'clchibiknight',
+'clchickenscream',
+'clchickenwar',
+'clchipschallenge',
+'clchoppyorc',
+'clchronotrigger',
+'clchuzzle',
+'clCircloO2',
+'clciviballs',
+'clciviballs2',
+'clclashofvikings',
+'clclassof09',
+'clcleanupio',
+'clclearvision',
+'clclearvision2',
+'clclearvision3',
+'clclearvision4',
+'clclearvision5',
+'clclmadnessambulation',
+'clclubbytheseal',
+'clclusterrush',
+'clcoalllcdemo',
+'clcod4',
+'clcodblackopp',
+'clcoddefiance',
+'clcodenamegordon',
+'clcodmodernwarfare',
+'clcodworldatwar',
+'clcoffeemaker',
+'clcolorburst3d',
+'clcolormatch',
+'clcolorwatersort3d',
+'clcombopool',
+'clcommanderkeen4',
+'clcommanderkeen5',
+'clcommanderkeen6',
+'clconkersbadfurday',
+'clcontra',
+'clcontra3',
+'clcookie-clicker',
+'clcookieclicker',
+'clcookieclickercool',
+'clcookieclickergood',
+'clcookingmama',
+'clcookingmama2',
+'clcookingmama3',
+'clcoreball',
+'clcotlk',
+'clcountmastersstickmangames',
+'clcoverorange',
+'clcoverorange2',
+'clcoverorangejourneygangsters',
+'clcoverorangejourneyknights',
+'clcoverorangejourneypirates',
+'clcoverorangejourneyspace',
+'clcoverorangeplayerspack',
+'clcoverorangeplayerspack2',
+'clcoverorangeplayerspack3',
+'clcrankit!',
+'clcrashbandicoot',
+'clcrashbandicoot2',
+'clcrashteamracing',
+'clcrazycars',
+'clcrazycattle3d',
+'clcrazychicken3D',
+'clcrazyfrogracer',
+'clcrazymotorcycle',
+'clcreeperworld2',
+'clcrossyroad',
+'clcrunchball3000',
+'clcs1.6',
+'clcsds',
+'clcsgoclicker',
+'clctgpnitro',
+'clcurveball',
+'clcuttherope',
+'clcuttheropetimetravel',
+'clcyberbungracing',
+'clcybersensation',
+'cldadgame',
+'cldadnme',
+'cldaggerfall',
+'cldanktomb',
+'cldborigins',
+'cldborigins2',
+'cldbsniper',
+'cldbzattacksaiyans',
+'cldbzdevolution',
+'cldbzsuperwarriorssonic',
+'cldeadestate',
+'cldeadlydescent',
+'cldeadplate',
+'cldeadzed',
+'cldeadzed2',
+'cldeathchase',
+'cldeblob2',
+'cldecision',
+'cldecision2',
+'cldecision3',
+'cldecisionmedieval',
+'cldeepersleep',
+'cldeepestsword',
+'cldeepsleep',
+'cldefendyourcastle',
+'cldefendyournuts',
+'cldefendyournuts2',
+'cldeltarune',
+'cldeltatraveler',
+'cldementium',
+'cldemolitionderbycrashracing',
+'cldiablo',
+'cldiamondhollow',
+'cldiamondhollow2',
+'cldiddykong-racing',
+'cldieinthedungeon',
+'cldigdeep',
+'cldigdug',
+'cldigdug2',
+'cldigdug26',
+'cldigtochina',
+'cldinodudes',
+'cldiredecks',
+'cldoblox',
+'cldogeminer',
+'cldogeminer2',
+'cldokidokiliteratureclub',
+'cldonkeykong',
+'cldonkeykong64',
+'cldonkeykongcountry',
+'cldonkeykongcountry2',
+'cldonkeykongcountry3',
+'cldonkeykongnes',
+'cldontescape',
+'cldontescape2',
+'cldontescape3',
+'cldoodlejump',
+'cldoodlejumpgoober',
+'cldoom',
+'cldoom2',
+'cldoom2d',
+'cldoom2dDOS',
+'cldoom3pack',
+'cldoom64',
+'cldoomdos',
+'cldoomemscripten',
+'cldoomps',
+'cldoompsalt',
+'cldoomzio',
+'cldouchebaglife',
+'cldouchebagworkout',
+'cldownthemountain',
+'cldragonballadvance',
+'clDragonBallZTheLegacyofGoku',
+'clDragonQuestIX',
+'cldrawclimber',
+'cldrawtheline',
+'cldreader',
+'cldreadheadparkour',
+'cldriftboss',
+'cldrifthuntersmerge',
+'cldrivemady',
+'cldrivenwild',
+'cldrmario',
+'cldrweedgaster',
+'cldubstep',
+'clduckhunt',
+'clducklfe5',
+'clducklife',
+'clducklife2',
+'clducklife3',
+'clducklife4',
+'clducklifebattle',
+'clducklifespace',
+'clducklingsio',
+'clducktales',
+'cldud',
+'cldukenukem3d',
+'cldumpling',
+'cldungeondeck',
+'cldungeonraid',
+'cldungeonsanddegenerategamblers',
+'cldunkshot',
+'clduskchild',
+'cldyingdreams',
+'cldynamiteheaddy',
+'cleagleride',
+'clearntodie',
+'clearntodie2',
+'clearthbound',
+'clearthbound3',
+'clearthboundsnes',
+'clearthtaken',
+'clearthtaken2',
+'clearthtaken3',
+'clearthwormjim',
+'clearthwormjim2',
+'cledelweiss',
+'cledyscarsimulator',
+'cleffinghail',
+'cleffingmachines',
+'cleffingworms',
+'cleffingzombies',
+'clegg',
+'cleggycar',
+'clelasticface',
+'clelectricman2',
+'clemujs',
+'clenchain',
+'clendlesswar4',
+'clendlesswar5',
+'clendlesswar5wow',
+'clendlesswar7',
+'clenduro',
+'clepicbattlefantasy5',
+'clescalatingduel',
+'clescaperoad-2',
+'clescaperoad',
+'clet',
+'cletrianoddyssey',
+'clevilglitch',
+'clevolution',
+'clexcitebike64',
+'clextremerun3d',
+'clfactoryballs',
+'clfactoryballs2',
+'clfactoryballs3',
+'clfactoryballs4',
+'clfairytalevsonepiece',
+'clfallout',
+'clfamidash',
+'clfancypantsadventure',
+'clfancypantsadventure2',
+'clfancypantsadventure3',
+'clfancysnowboarding',
+'clfashionbattle',
+'clfattygenius',
+'clfearstofathomhomealone',
+'clfeedus',
+'clfeedus2',
+'clfeedus3',
+'clfeedus4',
+'clfeedus5',
+'clFF3',
+'clff6',
+'clffmysticquest',
+'clFFsonic1',
+'clFFsonic2',
+'clFFsonic3',
+'clFFsonic4',
+'clFFsonic5',
+'clFFsonic61',
+'clFFsonic62',
+'clFIFA07',
+'clFIFA10',
+'clFIFA11',
+'clFIFA2000(1)',
+'clfifa2000',
+'clFIFA99',
+'clFIFAinternationalsoccer',
+'clFIFAroadtoworldcup98',
+'clFIFAsoccer06',
+'clFIFAsoccer95',
+'clFIFAsoccer96',
+'clFIFAsoccer97',
+'clFIFAstreet2',
+'clfinalearth2',
+'clfinalfantasy',
+'clfinalfantasyII',
+'clfinalfantasytactics',
+'clfinalfantasyVI',
+'clfinalfantasyVII',
+'clfinalfantasyVIId2',
+'clfinalfantasyVIId3',
+'clfinalfantasyVIItheothertetrr',
+'clfinalninja',
+'clfireblob',
+'clfireboyandwatergirl',
+'clfireboyandwatergirl2',
+'clfireboyandwatergirl3',
+'clfireboyandwatergirl5',
+'clfireboyandwatergirl6',
+'clfireemblem',
+'clfisheatgettingbig',
+'clfisquarium',
+'clfivenightsatbaldisredone',
+'clfivenightsatshrekshotel',
+'clflashsonic',
+'clfloodrunner',
+'clfloodrunner2',
+'clfloodrunner4',
+'clfluidism',
+'clfnac1',
+'clfnac2',
+'clFNAF',
+'clFNAF2',
+'clFNAF3',
+'clFNAF4',
+'clfnaf4halloween',
+'clfnafanimatronics',
+'clfnafps',
+'clfnafsl',
+'clfnafucn',
+'clfnafworldd',
+'clfnfagoti',
+'clfnfbfdi26',
+'clfnfblackbetrayal',
+'clfnfbside',
+'clfnfcamelliarudeblaster',
+'clfnfcrunchin',
+'clfnfdesolation',
+'clfnfdokitakeoverplus',
+'clfnfdropandroll',
+'clfnfdustin',
+'clfnffleetway',
+'clfnffnaf3',
+'clfnfgamebreakerbundle',
+'clfnfgoldenapple',
+'clfnfhex',
+'clfnfholiday',
+'clfnfhorkglorpgloop',
+'clfnfhypnoslullaby',
+'clfnfimposterv4',
+'clfnfindiecross',
+'clfnfmadnesspoop',
+'clfnfmariomadnessdside',
+'clfnfmidfight',
+'clfnfmiku',
+'clfnfmobmod',
+'clfnfneo',
+'clfnfpiggyfield',
+'clfnfpokepastaperdition',
+'clfnfqt',
+'clfnfrevmixed',
+'clfnfrewrite',
+'clfnfselfpaced',
+'clfnfshaggy4keys',
+'clfnfshaggyxmatt',
+'clfnfshucks-v2',
+'clfnfshucksv2',
+'clfnfsky',
+'clfnfsoft',
+'clfnfsonicexe',
+'clfnfsonicexe4',
+'clfnftailsgetstrolled',
+'clfnftricky',
+'clfnfwednesday-infedility',
+'clfnfwhitty',
+'clfnfzardy',
+'clfocus',
+'clfolderdungeon',
+'clfootballbros',
+'clfootballlegends',
+'clforknsausage',
+'clfortzone',
+'clfpa4p1',
+'clfpa4p2',
+'clfreegemas',
+'clfreerider',
+'clfreerider2',
+'clfreerider3',
+'clfridaynightfunkin',
+'clfromrusttoash',
+'clfruitninja',
+'clfunnybattle',
+'clfunnybattle2',
+'clfunnymadracing',
+'clfunnyshooter2',
+'clfunnyshooter22',
+'clfzero',
+'clfzerox',
+'clgalaga',
+'clgameandwatchcollection',
+'clgangstabean',
+'clgangstabean2',
+'clgangsterbros',
+'clgarcello',
+'clgdlite',
+'clgdsubzero',
+'clgeneralchaos',
+'clgenericfightermaybe',
+'clgeometrydashscratch',
+'clgeometryvibes',
+'clgeorgeandtheprinter',
+'clgetawayshootout',
+'clgetontop',
+'clGettothetopalthoughthereisnotop',
+'clgetyoked',
+'clghosttrick',
+'clgimmietheairpod',
+'clgladdihoppers',
+'clgloryhunters',
+'clglover',
+'clgoalsouthafrica',
+'clgobble',
+'clgoingballs',
+'clgolddiggerfrvr',
+'clgoldeneye007',
+'clgoldensun',
+'clgoldensunnds',
+'clGoldenSunTheLostAge',
+'clgoldminer',
+'clgolforbit',
+'clgolfsunday',
+'clgoodbigtowertinysquare',
+'clgoodbigtowertinysquare2',
+'clgoodboygalaxy',
+'clgoodmonkeymart',
+'clgooglebaseball',
+'clgoogledino',
+'clgorescriptclassic',
+'clgrandactionsimulator-ny',
+'clgranddad',
+'clgrandtheftautoadvance',
+'clgranny',
+'clgranny2',
+'clgranny22',
+'clgranny3',
+'clgranturismo',
+'clgranturismo2',
+'clgrassmowing',
+'clgravity',
+'clgravitymod',
+'clgrey-box-testing',
+'clgrimacebirthday',
+'clgrindcraft',
+'clgrn',
+'clgrowagarden',
+'clgrowdenio',
+'clgrowyourgarden',
+'clgta',
+'clgta2',
+'clgta22',
+'clgta2alt',
+'clgtaalt',
+'clgtaalty',
+'clgtachina',
+'clguesstheiranswer',
+'clgun-spin',
+'clgunblood',
+'clguncho',
+'clgunknight',
+'clgunmayhem',
+'clgunmayhem2',
+'clgunmayhem2goof',
+'clgunmayhemredux',
+'clgunnight',
+'clgunsmoke',
+'clgymstack',
+'clhacx',
+'clhajimeippo',
+'clhalflife',
+'clhalocombatdevolved',
+'clhandshakes',
+'clhandsofwar (1)',
+'clhandsofwar(1)',
+'clhandsofwar(2)',
+'clhandsofwar',
+'clhandulum',
+'clhanger2',
+'clhappyroom',
+'clhappywheels',
+'clhardwaretycoon',
+'clHaroldsbadday',
+'clharvestio',
+'clharvestmoon',
+'clharvestmoon64',
+'clhauntthehouse',
+'clheartandsoul',
+'clhei$t',
+'clhelixjump',
+'clhellron',
+'clhelpnobrakes',
+'clhero3flyingrobot',
+'clhextris',
+'clhighstakes',
+'clhighwayracer2',
+'clhighwaytraffic3d',
+'clhillclimbracinglite',
+'clHiNoHomo',
+'clhipsterkickball',
+'clhit8ox',
+'clhitsinglereal',
+'clhl2doom',
+'clhobo',
+'clhobo2',
+'clhobo3',
+'clhobo4',
+'clhobo5',
+'clhobo6',
+'clhobo7',
+'clhobovszombies',
+'clholeio',
+'clhollowknight',
+'clhouseofhazards',
+'clhoverracerdrive',
+'clhumanexpenditureprogram',
+'clhungryknight',
+'clhungrylamu',
+'clhyppersandbox',
+'clicantbelievegoogleflaggedmeforthenameofthefilelol',
+'clice age baby',
+'clicedodo',
+'clicypurplehead',
+'clidlebreakout',
+'clidledice',
+'clidleidlegamedev',
+'clidleminertycoon',
+'clidleminorzamnshes12',
+'climpossiblequiz (1)',
+'climpossiblequiz',
+'climpossiblequiz2',
+'clinclementemerald',
+'clindiantrucksimiulator',
+'clinfinitecraft',
+'clinkgame',
+'clinnkeeper',
+'clinsidestory',
+'clinteractivebuddy',
+'clintoruins',
+'clintospace',
+'clintospace2',
+'clintospace3',
+'clintothedeepweb',
+'clintrusion',
+'cliqball',
+'clironsnout',
+'clironsoldier',
+'cliwbtg',
+'cljacksmith',
+'cljacksmithencryptedorsmthn',
+'cljailbreakobbbobob',
+'cljefflings',
+'cljellydadhero',
+'cljellydrift',
+'cljellytruck',
+'cljellytruckgood',
+'cljetforcegemini',
+'cljetpackjoyride',
+'cljetrush',
+'cljetskiracing',
+'cljohnnytrigger',
+'cljohnnyupgrade',
+'cljourneydownhill',
+'cljsvecx',
+'clJUMP',
+'cljumpingshell',
+'cljustfalllol',
+'cljusthitthebutton',
+'cljustoneboss',
+'clkaizomarioworld',
+'clkalikan',
+'clkapi',
+'clkaratebros',
+'clkarlson',
+'clkartbros',
+'clKenGriffeyJrPresentsMajorLeagueBaseball',
+'clkillerinstinct',
+'clkillover',
+'clkilltheiceagebabyadventure',
+'clkingdomheartsdays',
+'clkingdomheartsrecoded',
+'clkingdomheartsrecodedalt',
+'clkirby64',
+'clkirbyandtheamzingmirror',
+'clkirbysadventure',
+'clkirbysdreamland',
+'clkirbysdreamland3',
+'clkirbysqueaksquad',
+'clkirbysuperstar',
+'clkirbysuperstarultra',
+'clkittencannon',
+'clklifur',
+'clknifehit',
+'clknightmaretower',
+'clkonkrio',
+'clkoopasrevenge',
+'clkourio',
+'cllaceysflashgames',
+'cllastfirered',
+'cllasthorizon',
+'cllaststand',
+'cllaststand2',
+'clleaderstrike',
+'cllearntofly',
+'cllearntofly2',
+'cllearntofly3',
+'cllearntoflyidle',
+'cllegobatman',
+'cllegobatman2superheroes',
+'cllegoindianajones',
+'cllegoindianajones2',
+'cllegoninjago',
+'cllegostarwars',
+'cllemmings',
+'clleveldevil',
+'clleverwarriors',
+'cllightitup',
+'cllilrunmo',
+'cllinerider',
+'cllinktothepast',
+'cllittlerunmo',
+'cllockthedoor',
+'clloderunner',
+'cllonewolf',
+'cllosangelesshark',
+'cllowknight',
+'clloz1',
+'cllozlinkawakening',
+'cllozminishcap',
+'cllozoracleofseasons',
+'cllozspirittracks',
+'clluckyblocks',
+'clmadalinstuntcars',
+'clmadalinstuntcarsgood',
+'clmadalinstuntcarsmultiplayerfixed',
+'clmadden93',
+'clmadden94',
+'clmadden95',
+'clmadden96',
+'clmadden99',
+'clmaddenfootball',
+'clmaddenfootball64',
+'clmaddennfl',
+'clmaddennfl2000',
+'clmaddennfl2001',
+'clmaddennfl2002',
+'clmaddy98',
+'clmadness-retaliation',
+'clmadnessaccelerant',
+'clmadnesscombatdefense',
+'clmadnesscombatnexus',
+'clmadnessgemini',
+'clmadnesshydraulic',
+'clmadnessinteractive',
+'clmadnessoffcolor',
+'clmadnesspremediation',
+'clmadnessretaliation',
+'clmadnesss2010',
+'clmadnessstand',
+'clmadskillsmotocross2',
+'clmadstick',
+'clmadstuntcars2',
+'clmagictiles3',
+'clmajorasmask',
+'clmakesureitsclosed',
+'clmanagod',
+'clmario3',
+'clmarioandluigisuperstarsaga',
+'clmariocombat',
+'clmariogolf',
+'clMarioisMissingDoneRight',
+'clmariokart64',
+'clmariokartds',
+'clmariokartsupercircuit',
+'clmariomadness',
+'clmariominusrabbids',
+'clmariopaint',
+'clmarioparty',
+'clmarioparty2',
+'clmarioparty3',
+'clmariopartyds',
+'clmariosmysterymeat',
+'clmariotennis',
+'clmaskedforcesunlimited',
+'clmastermindworldconquerer',
+'clmatrixrampage',
+'clmattv2',
+'clmcfpsfbhd',
+'clmcraerally',
+'clmeatboy',
+'clmeatboyflash',
+'clmedalofhonor',
+'clmedievalshark',
+'clmedievil',
+'clmegachess',
+'clmegaman',
+'clmegaman2',
+'clmegaman2gba',
+'clmegaman3',
+'clmegaman4',
+'clmegaman5',
+'clmegaman6',
+'clmegaman7',
+'clmegaman8',
+'clmegamanlegends',
+'clmegamanlegends2',
+'clmegamanx',
+'clmegamanx2',
+'clmegamanx3',
+'clmegamanx4',
+'clmegamanzero',
+'clmegamanzx',
+'clmegaminer',
+'clmelonplayground',
+'clmeowuwu',
+'clmergeroundracers',
+'clmetalgear',
+'clmetalgearsolid',
+'clmetalgearsolidps',
+'clmetalslugadvance',
+'clmetalslugmission1',
+'clmetalslugmission2',
+'clMetalSonicHyperdrive',
+'clmetroid',
+'clmetroid2',
+'clmetroidfusion',
+'clmetroidzeromission',
+'clmiamishark',
+'clmicromages',
+'clmightyknight',
+'clmightyknight2',
+'clmimic',
+'clmindscape',
+'clminecraft1-8-8',
+'clminecraftshooter',
+'clmineshooter',
+'clminesweeperplus',
+'clminhero',
+'clminicrossword',
+'clminimart',
+'clminishooters',
+'clminitooth',
+'clmiraginewar',
+'clmisslecommand',
+'clmk4ampedup',
+'clmmwilywars',
+'clmobcontrolhtml5',
+'clmobiusrevolution',
+'clmoneyrush',
+'clmonkeymart',
+'clmonkeymartenc',
+'clmonstertracks',
+'clmonstertruckportstunt',
+'clmortalkombat',
+'clmortalkombat2',
+'clmortalkombat3',
+'clmortalkombatadvance',
+'clmortkom4',
+'clmotherload',
+'clmotoroadrash',
+'clmotox3m2',
+'clmotox3m3',
+'clmotox3mm',
+'clmotox3mpoolparty',
+'clmotox3mspookyland',
+'clmotox3mwinter',
+'clmountainbikeracer',
+'clmrracer',
+'clmspacman',
+'clmultitask',
+'clmutilate-a-doll',
+'clmxoffroadmaster',
+'clmyfriendpedro',
+'clmyfriendpedroarena',
+'clmyteardrop',
+'cln',
+'clnarc',
+'clnaturalselection',
+'clNBAhangtime',
+'clNBAjam',
+'clnbajamTE',
+'clneonblaster',
+'clneonrider',
+'clnesworldchampion',
+'clnetattack',
+'clneverendinglegacy',
+'clnewgroundsrumble',
+'clnewsupermariobros',
+'clNewSuperMarioWorld2AroundtheWorld',
+'clnewyorkshark',
+'clnextdoor',
+'clnflblitz',
+'clnfscarbonowncity',
+'clnfsmostwanted',
+'clnfsporcheunleashed',
+'clnfsunderground',
+'clnfsunderground2',
+'clngon',
+'clnhl2002',
+'clnhlhitz2003',
+'clnickelodeonsuperbrawl2',
+'clNicktoonsFreezeFrameFrenzy',
+'clnightclubshowdown',
+'clnightfire',
+'clnightshade',
+'clnimrods',
+'clninjabrawl',
+'clnintendogslab',
+'clnintendoworldcup',
+'clnitromemustdie',
+'clnomoregameasdsadfagfggdfs',
+'clnoobminer',
+'clnotyourpawn',
+'clnplus',
+'clnubbysnumberfactory',
+'clnullkevin',
+'clNutsandBoltsScrewingPuzzle',
+'clnzp',
+'clobby-99-will-lose',
+'clobbyonlyup',
+'clobeythegame',
+'clocarinaoftime',
+'clofflineparadise',
+'clomeganuggetclicker',
+'clonebitadventure',
+'clonenightasfreddy',
+'clonepiece',
+'clonepiecefighting',
+'clonlyup',
+'cloperius',
+'cloppositeday',
+'clopposumcountry',
+'clorbofcreation',
+'clordinarysonicromhack',
+'cloregontrail',
+'clormmimastickwithclsoitcanberememberedoyeahclalienhominid',
+'closu',
+'clourpleguy',
+'clovo',
+'clovo2',
+'clovodimensions',
+'clovofixed',
+'clpacman',
+'clpacmansuperfast',
+'clpapabakeria',
+'clpapadonut',
+'clpapalouienighthunt2',
+'clpapalouiewhenburgersattack',
+'clpapalouiewhenpizzasattack',
+'clpapalouiewhensundaesattack',
+'clpapapizzagood',
+'clpapapizzagoody',
+'clpapapizzamamamia',
+'clpapasburgerIIIAAAAA',
+'clpapascheeseria',
+'clpapascupcakeria',
+'clpapasfreezeria',
+'clpapashotdoggeria',
+'clpapaspancakeria',
+'clpapaspastaria',
+'clpapasscooperia',
+'clpapassushiria',
+'clpapastacomia',
+'clpapaswingeria',
+'clpaperio',
+'clpaperio3d',
+'clpaperiomania',
+'clpapermario',
+'clpapermarioallbossesin1',
+'clpapermariodse',
+'clpapermariopromode',
+'clpapermariottyd',
+'clparappatherapper',
+'clparappatherapperalt',
+'clparkingfury',
+'clparkingfury2',
+'clparkingfury3',
+'clparkingrush',
+'clpartnersintime',
+'clpeacekeeper',
+'clpeggle',
+'clpenaltykicks',
+'clpenguindiner',
+'clpenguinpass',
+'clpepsiman',
+'clpepsimanalt',
+'clpereelous',
+'clperfectdark',
+'clperfecthotel',
+'clpersona',
+'clpersona2',
+'clpersona2alt',
+'clpersonaalt',
+'clphasma',
+'clpheonixjusticeforall',
+'clpheonixrightaceattorny',
+'clpheonixtrialsandyear',
+'clpheonixtrialsandyeartrhfasd',
+'clpibbyapocalypse',
+'clpico8',
+'clpico8edu',
+'clpicodriller',
+'clpicohot',
+'clpicolife',
+'clpiconightpunkin',
+'clpicosschool',
+'clpicovsbeardx',
+'clpiecesofcake',
+'clpikwip',
+'clpingpongchaos',
+'clpinkbike',
+'clpitfall',
+'clpitof100trials',
+'clpixelbattlegroundsio',
+'clpixelcombat2',
+'clpixelquestlostidols',
+'clpixelshooter',
+'clpixelspeedrun',
+'clpixelwarfare',
+'clpizzapapa',
+'clpizzatower',
+'clplangman',
+'clplantsvszombies',
+'clplazmaburst',
+'clplinko',
+'clplonky',
+'clpogo3D',
+'clpokebattlefact',
+'clpokeblack',
+'clpokeblack2',
+'clpokeblack2alt',
+'clpokeblackalt',
+'clpokeblazeblack2redux',
+'clpokeblue',
+'clpokeclassic',
+'clpokecrown',
+'clpokecrystalclear',
+'clpokediamond',
+'clpokedreamstone',
+'clpokeeliteredux',
+'clpokeelysiuma',
+'clpokeelysiumb',
+'clpokeemeraldenhanced',
+'clpokeemeraldexceeded',
+'clpokeemeraldhorizons',
+'clpokeemeraldrandom',
+'clpokefiregold',
+'clpokeflora',
+'clpokegaia',
+'clpokegschronicles',
+'clpokeheartgold',
+'clpokelightplatinum',
+'clpokeliquidcrysta',
+'clpokemegamoemon',
+'clpokemonamnesia',
+'clpokemonclover',
+'clpokemoncrystal',
+'clpokemonemerald',
+'clpokemonemeraldcrest',
+'clpokemonemeraldimperium',
+'clpokemonemeraldkaizo',
+'clpokemonemeraldmini',
+'clPokemonemeraldrouge',
+'clpokemonemeraldseaglass',
+'clpokemonenergizedemerald',
+'clpokemonevolvedsfdgsdfs',
+'clpokemonfirered',
+'clpokemonfireredandleafgreenplusedition',
+'clpokemonfireredrandomized',
+'clpokemongold',
+'clpokemonkaizoironfirered',
+'clpokemonlazarus',
+'clpokemonleafgreen',
+'clpokemonmodernemerald',
+'clpokemonmysterydungeon',
+'clpokemonquetzal',
+'clpokemonroaringred',
+'clPokemonrocketedition',
+'clpokemonruby',
+'clpokemonsapphire',
+'clpokemonshinsigma',
+'clpokemonsilver',
+'clpokemonsnap',
+'clpokemonstadium',
+'clpokemontowerdefense',
+'clpokemonultimatefusion',
+'clpokemonunbound',
+'clpokemysteryexplorersofsky',
+'clpokeodyssey',
+'clpokepearl',
+'clpokeperfectfirered',
+'clpokepisces',
+'clpokeplatinum',
+'clpokeplatinumrandomized',
+'clpokerechargedpink',
+'clpokerechargedyellow',
+'clpokerecordkeepers',
+'clpokered',
+'clpokerocketedition',
+'clpokerowe',
+'clpokeruby',
+'clpokerunandbun',
+'clpokescorchedsilver',
+'clpokesoulsilver',
+'clpokethepit',
+'clpoketourmaline',
+'clpokeultraviolet',
+'clpokeunovaemerald',
+'clpokevega',
+'clpokevoltwhite2redux',
+'clpokevoyager',
+'clpokewhite',
+'clpokewhite2',
+'clpokewhite2alt',
+'clpokeyellow',
+'clPok monstunningsteel',
+'clpolicepursuit2',
+'clpolishedcrystal',
+'clpoorbunny',
+'clpopeyepapi',
+'clporklike',
+'clportal',
+'clportal2d',
+'clportaldefendersfastbreak',
+'clportaldefendersTD',
+'clportalflash',
+'clporter',
+'clpossessquest',
+'clpostal',
+'clpotatomanseeksthetroof',
+'clpou',
+'clpraxisfighterx',
+'clprebronzeage',
+'clprecivilationbronzeage',
+'clprehistoricshark',
+'clprimary',
+'clpullfrog',
+'clpunchout',
+'clpunchthedrump',
+'clpunchthetrump',
+'clpuppethockey',
+'clpushyourluck',
+'clpuyopuyofever',
+'clpvz',
+'clpvz2',
+'clpvz2gardenless',
+'clpyrotoad',
+'clqbert',
+'clquake2',
+'clquake3',
+'clquake64',
+'clquickieworld',
+'clqwop',
+'clracemaster3d',
+'clracingarena',
+'clradicalred',
+'clradracer',
+'clraftwars',
+'clraftwars2',
+'clragdoll-io',
+'clragdollarchers',
+'clragdollhit',
+'clragdollrunners',
+'clragdollsoccer',
+'clragollhit',
+'clrainbowsix',
+'clrainbowsixalt',
+'clray1',
+'clray2',
+'clrayman',
+'clraze',
+'clraze2',
+'clraze3',
+'clre3',
+'clreachthecore',
+'clrealflightsim',
+'clrebuild',
+'clrebuild2',
+'clrecoil',
+'clredball',
+'clredball2',
+'clredball3',
+'clredball4',
+'clredball4vol2',
+'clredball4vol3',
+'clredhanded',
+'clredtierunner',
+'clredvsblue2',
+'clredvsbluewar',
+'clreignofcentipede',
+'clrenegades',
+'clresidentevil',
+'clresidentevil2',
+'clresizer',
+'clresortempire',
+'clretrobowl',
+'clretrobowlcollege',
+'clretrohighway',
+'clretropingpong',
+'clreturnman',
+'clreturnman2',
+'clreturntoriddleschool',
+'clrevolutionidle',
+'clrhythmheaven',
+'clrhythymymheaven',
+'clricochetkills2',
+'clriddlemiddleschool',
+'clriddleschool',
+'clriddleschool2',
+'clriddleschool3',
+'clriddleschool445544444$$444$444',
+'clriddletransfer',
+'clriddletransfer2',
+'clridgeracer',
+'clroadfighter',
+'clroadoffury',
+'clroadofthedead',
+'clroadofthedead2',
+'clrocketjump',
+'clrocketknightadventures',
+'clrocketleague',
+'clrocketpult',
+'clrocketsoccerderby',
+'clrodha',
+'clroguesoul',
+'clroguesoul2',
+'clrollerballer',
+'clrollingsky',
+'clrollyvortex',
+'clrolypolymonster',
+'clrooftopsnipers',
+'clrooftopsnipers2',
+'clroomclicker',
+'clrotate',
+'clrouletteknight',
+'clruffle',
+'clrun-2',
+'clrun',
+'clrun2',
+'clrun3',
+'clrussiancardriver',
+'clsandboxcity',
+'clsandboxels',
+'clsandsofthecoliseum',
+'clsandtris',
+'clsantarun',
+'clsaszombieassault2',
+'clsaulgoodmanrun',
+'clscarletshift',
+'clscarymazegame',
+'clscrapmetal3',
+'clscrapyarddog',
+'clscribblenauts',
+'clscubabear',
+'clseamongrel',
+'clsecretofmana',
+'clsega2gg',
+'clsentryfortress',
+'clserenitrove',
+'clservingupmadness',
+'clsfk',
+'clsfk2',
+'clsfklaststand',
+'clsfkleague',
+'clshaggy',
+'clshc1',
+'clshc2',
+'clshc3',
+'clshift',
+'clshift2',
+'clshift3',
+'clshinmegamitenseidevilsurvivor',
+'clshortlife',
+'clshredmill',
+'clshrek-2',
+'clshrubnaut',
+'clshwultimatem',
+'clsideeffects',
+'clsidepocket',
+'clsierra7',
+'clsilenthill',
+'clsilenthillalt',
+'clsilk',
+'clsiloshowdow',
+'clsixwaystodie',
+'clskateit',
+'clskibidiinthebackrooms',
+'clskibidishooter',
+'clskong',
+'clskyrace-3d',
+'clsliceitall',
+'clslideinthewoods',
+'clslimelabratory',
+'clslipways',
+'clslitherio',
+'clslope',
+'clslope2player',
+'clslope3',
+'clslopeplus',
+'clslotornot',
+'clslowroads',
+'clsm63redux',
+'clsmadvance2',
+'clsmadvance3',
+'clsmashkarts',
+'clsmashkartsworking',
+'clsmashremix',
+'clsmbc',
+'clsmbcrossover',
+'clsmbgameover',
+'clsnailbob',
+'clsnailbob2',
+'clsnailbob3',
+'clsnailbob4space',
+'clsnailbob5lovestory',
+'clsnakeis',
+'clsnakelike',
+'clsnipershot',
+'clsniperv2',
+'clsnowballio',
+'clsnowrid',
+'clsnowrideee',
+'clsnowrider',
+'clsnowridergoodygumdrops',
+'clsnowriderrrr',
+'clsnowroad',
+'clsoccerbros',
+'clsoccerrandom',
+'clsoccerrandomgood',
+'clsolarsandbox',
+'clsolarsmash',
+'clsolitaire',
+'clsonic1contemporary',
+'clSonic1ScoreRush',
+'clSonic2ScoreRush',
+'clsonic3andknuckles',
+'clsonic3complete',
+'clsonic3dblastdx',
+'clsonicadvance',
+'clsonicadvance2',
+'clsonicadvance2sp',
+'clsonicadvance3',
+'clsonicandashuro',
+'clsonicandknuckles',
+'clsonicbattle',
+'clsoniccd',
+'clsonicclassiccollection',
+'clsonicclassicheroes',
+'clsoniccolors',
+'clsonicdeltaorigins',
+'clsoniceexeog',
+'clsonicerazor',
+'clsonicgg',
+'clSonicHellfireSaga',
+'clsonicjam',
+'clsonicmegamix',
+'clsonicr',
+'clsonicralt',
+'clsonicrevert',
+'clsonicrush',
+'clsonicrushadventure',
+'clsonicspinball',
+'clsonicthehedgehog',
+'clsonicthehedgehog2',
+'clsonicthehedgehog3',
+'clsonny2',
+'clsouljumper',
+'clspacebarclicker',
+'clspacecompany',
+'clspaceinvaders',
+'clspaceiskey',
+'clspaceiskey2',
+'clspaceiskeyxmas',
+'clspacewarsbattleground',
+'clspacewaves',
+'clspeedperclick',
+'clspeedstars',
+'clspewer',
+'clspiralroll',
+'clsprunked',
+'clsprunki',
+'clsprunkiclicker',
+'clsquidplayground',
+'clstackballio',
+'clstacktris',
+'clstackydash',
+'clstarfox',
+'clstarfox64',
+'clstarraiders',
+'clstateio',
+'clstation141',
+'clstationmeltdown',
+'clstationsaturn',
+'clsteakandjake',
+'clstealbrainrotonline',
+'clstealthassassin',
+'clstealthmaster',
+'clsteelempire',
+'clsteelsurge',
+'clstickarchersbattle',
+'clstickfighter',
+'clstickjetchallenge',
+'clstickmanandguns',
+'clstickmanclash',
+'clstickmanduel',
+'clstickmangtacity',
+'clstickmanhook',
+'clStickmanKingdomclash',
+'clstickmankombat2d',
+'clstickmanstealingdiamond',
+'clstickmerge',
+'clstickminairship',
+'clstickminbreakingbank',
+'clstickminescapingprison',
+'clstickminfleecomplex',
+'clstickrpgcomplete',
+'clstickslasher',
+'clstickwar',
+'clstickwar2',
+'clstormthehouse',
+'clstormthehouse3',
+'clstrangejournet',
+'clstreangeropepolice',
+'clstreetfighter2',
+'clstreetfighter2turbo',
+'clstreetfighteralpha3',
+'clstreetfighterumuhsomething',
+'clstreetofrage',
+'clstreetofrage2',
+'clstreetofrage3',
+'clstrikeforceheroes',
+'clstrikeforceheroes2',
+'clstrikeforceheroes3',
+'clstrikerdummies',
+'clstylesavvy',
+'clsubwaysurfersbarcelona',
+'clsubwaysurfersbeijing',
+'clsubwaysurfersberlin',
+'clsubwaysurfersbuenosaires',
+'clsubwaysurfershavana',
+'clsubwaysurfershouston',
+'clsubwaysurfersiceland',
+'clsubwaysurferslondon',
+'clsubwaysurfersmexico',
+'clsubwaysurfersmiami',
+'clsubwaysurfersmonaco',
+'clsubwaysurfersneworeleans',
+'clsubwaysurfersneworleans',
+'clsubwaysurferssanfrancisco (1)',
+'clsubwaysurferssanfrancisco(1)',
+'clsubwaysurferssanfrancisco',
+'clsubwaysurfersstpetersburg',
+'clsubwaysurferswinterholiday',
+'clsubwaysurferszurich',
+'clsugarsugar',
+'clsuika',
+'clsuikapico',
+'clsunandmoon',
+'clsuperbomberman',
+'clsuperbomberman2',
+'clsuperbomberman3',
+'clsuperbomberman4',
+'clsuperbomberman5',
+'clsupercarrush',
+'clsupercastlevaniaVI',
+'clsuperchibiknight',
+'clsupercold',
+'clsuperdarkdeception',
+'clsuperdiagonalmario2',
+'clsuperfighters',
+'clsuperhot',
+'clsuperhotlinemiami',
+'clsuperhouseofdeadninjas',
+'clsuperislandadventure',
+'clsuperkidadventure',
+'clsuperliquidsoccer',
+'clsupermario',
+'clsupermario63',
+'clsupermario64',
+'clsupermario64ds',
+'clsupermarioallstars',
+'clsupermariobros',
+'clsupermariobros2',
+'clsupermariobros2us',
+'clsupermariobros3',
+'clsupermariobros3real',
+'clsupermariokart',
+'clsupermarioland',
+'clsupermarioland2',
+'clsupermariomon',
+'clsupermariorpg',
+'clsupermarioworld',
+'clsupermarioworld2',
+'clSuperMarioWorldThe SecretOfThe7GoldenStatues',
+'clsupermetroid',
+'clsupermonkeyballjr',
+'clsupernoahsark3D',
+'clsuperoliverworld',
+'clsuperpickleballadventure',
+'clsuperpunchout',
+'clsuperpuzzlefighter2turbo',
+'clsuperpuzzlefighter2turboalt',
+'clsuperscribblenauts',
+'clsupersmashbros',
+'clsupersmashflash',
+'clsupersmashflash2',
+'clsupersmashflash2butdifversion',
+'clsupertiltbros',
+'clsupitdept',
+'clsupremeduelist',
+'clsurvevio',
+'clsurvivalracev2',
+'clsushicat',
+'clsushicat2',
+'clsushiunroll',
+'clswerve',
+'clswitchblade',
+'clswordandshieldultimateplus',
+'clswordfight',
+'clswordplay',
+'clswordsandsandals',
+'clswordsandsandals2',
+'clswordsandsouls',
+'clsydneyshark',
+'cltabletanks',
+'cltabletennisworldtour',
+'cltag-',
+'cltagc3',
+'clTaikonoTatsujin',
+'cltaisei',
+'cltakeover',
+'cltallmanrun',
+'cltankmayhem',
+'cltankpixel',
+'cltanukisunset',
+'cltanukisunsetuhhhhhhhh',
+'cltapper',
+'cltaproad',
+'cltastyplanet',
+'cltboilambeternal',
+'cltecmobowl',
+'cltelephonetrouble',
+'cltelocation',
+'cltempest2000',
+'cltempleofboom',
+'cltemplerun2',
+'cltempoverdose',
+'clterra',
+'clterritorialio',
+'clterritorywar',
+'cltetris',
+'cltetrisattack',
+'cltetrisgba',
+'clthanksforremindingmeihadtofixthis',
+'cltheclassroom',
+'cltheclassroom2',
+'cltheclassroom3',
+'clthedeadseat',
+'clthedeepestsleep',
+'cltheenchantedcave2',
+'cltheimpossiblegame',
+'cltheincrediblemachine',
+'clthelaststand',
+'clthelaststandunioncity (1)',
+'clthelaststandunioncity',
+'clthemaninthewindow',
+'clthemepark',
+'clthepit',
+'clthereisnofile',
+'clthermomorph',
+'clthisistheonlylevel',
+'clthisistheonlylevel2',
+'clthisistheonlyleveltoo',
+'clthreegoblets',
+'clthrowapotato',
+'clthrowapotatoagain',
+'clthwack',
+'cltimeshooter2',
+'cltimeshooter3',
+'cltimewarriors',
+'cltinyfishing',
+'cltmnt',
+'cltoastarling',
+'cltoasterball',
+'cltombofthemass',
+'cltommorowandyesterday',
+'cltomodachicollection',
+'cltonyhawkskater2',
+'cltonyhawkskater4',
+'cltonyhawksunderground',
+'cltoomanytypes',
+'cltopspeedracing3d',
+'cltosstheturtle',
+'cltotm',
+'cltowerblocks',
+'cltowercrash3d',
+'cltownscraper',
+'cltrace',
+'cltrafficjam3d',
+'cltrapthecat',
+'cltrechoroustrials',
+'cltrechoroustrialspart2',
+'cltriachnid',
+'cltripleplay2000',
+'cltriviacrack',
+'cltrollfacequest1',
+'cltrollfacequest10',
+'cltrollfacequest11',
+'cltrollfacequest12',
+'cltrollfacequest13',
+'cltrollfacequest2',
+'cltrollfacequest3',
+'cltrollfacequest4',
+'cltrollfacequest5',
+'cltrollfacequest6',
+'cltrollfacequest7',
+'cltrollfacequest8',
+'cltrollfacequest9',
+'cltrucksim',
+'cltubejumpers',
+'cltunnelrush',
+'cltunnelrushbetter',
+'clturbostars',
+'clturokdinosaurhunter',
+'cltwinshot (1)',
+'cltwinshot(1)',
+'cltwinshot',
+'cltwistedmetal',
+'cltwistedmetal2',
+'cltwoball3d',
+'clucds',
+'cluckyblockobbyEUOPHRATESRIVER',
+'clufoswampoddysey',
+'clultimateassassian2',
+'clultimateassassian3',
+'clUltimatecardrivingsimulator',
+'clultimatemortalkombat',
+'clultimatemortalkombat3',
+'clultrakill',
+'clumstickmangameidkiforgor',
+'cluncannycatgolf',
+'clunderneath',
+'clundertaler',
+'clundertaleyellow',
+'clunfairmario',
+'clunfairmarioworkquestionmark',
+'clunfairundyne',
+'clunicyclehero',
+'cluno',
+'cluntime',
+'clupgradecomplete',
+'clupgradecomplete2',
+'clupslash',
+'clUZG',
+'clvampiresurvivors',
+'clvanguard',
+'clvaportrails',
+'clvex',
+'clvex2',
+'clvex3',
+'clvex3xmas',
+'clvex4',
+'clvex5',
+'clvex6',
+'clvex7',
+'clvex8',
+'clvexchallenges',
+'clvexx3m',
+'clvexx3m2',
+'clvillager',
+'clvincentmansionofthedead',
+'clvisitor',
+'clvolleyrandom',
+'clvollyballchallenge',
+'clvvvvvv',
+'clwaluigitacostand',
+'clwarfare1944',
+'clwarioland4',
+'clwariowarediy',
+'clwariowareinc',
+'clwartheknight',
+'clwaterpoolio',
+'clwavedash',
+'clwaverace64',
+'clwaverun',
+'clwebecomewhatwebehold',
+'clwebfishing',
+'clweltling',
+'clwermhole',
+'clwhackthetheif',
+'clwhackyourboss',
+'clwhackyourcomputer',
+'clwheeliebike',
+'clwheely',
+'clwheely2',
+'clwheely3',
+'clwheely4',
+'clwheely5',
+'clwheely6',
+'clwheely7',
+'clwheely8',
+'clwindowsdoors',
+'clwinterfalling',
+'clwipeout2097',
+'clwipeout2097alt',
+'clwitchcrafttd',
+'clwolfenstein',
+'clwolfenstein3d',
+'clwoodworm',
+'clwordle',
+'clworldcup98',
+'clworldshardestgame',
+'clworldshardestgame2',
+'clworldshardestgame3',
+'clworldshardestgame4',
+'clwrassling',
+'clwrestlebros',
+'clXevious',
+'clyanderesimulator',
+'clyarsrevenge',
+'clyellow',
+'clYoshisStrangeQuest',
+'clyouarelucky',
+'clyouvs100skibidi(1)',
+'clyouvs100skibidi',
+'clyumenikki',
+'clzelda2thelegendoflink',
+'clzeldaminishcap',
+'clzenword',
+'clzombieexploder',
+'clzombieroad',
+'clzombierush',
+'clzombiesatemyneighboors',
+'clzombopaclypse2',
+'clzombotron',
+'clzombotron2',
+'clzombotronreboot',
+'clzrist',
+'clzuma',
+'clzumashooter',
+'cl oo',
+'cl?',
+'codeorg',
+'Dragonxclient',
+'Eaglercraft-Alpha-1.2.6-Offline',
+'Eaglercraft-Beta-1.3-Offline',
+'Eaglercraft-Indev-Offline (1)',
+'Eaglercraft-Indev-Offline',
+'eaglercraft.1.5.2',
+'EaglercraftL_1.9_v0_7_0_Offline_Signed',
+'EaglercraftX 1.8.8(u29)',
+'EaglercraftZ_1.11.2',
+'filenames.txt',
+'Helios-Offline (1)',
+'marbleracer',
+'mariobuilder64',
+'Minceraft-I-NotMine_V6',
+'mortalkombat4',
+'polytrackbutnotflagged',
+'rocketknight2',
+'sandstone',
+'sdf',
+'snowbros',
+'superdromebugs',
+'vvvvvv',
+'wilywars'
+];
+
+        function generateAllSections() {
+            const allChars = ['0','1','2','3','4','5','6','7','8','9',
+                            'A','B','C','D','E','F','G','H','I','J','K','L','M',
+                            'N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+            
+            const filesByChar = {};
+            allChars.forEach(char => {
+                filesByChar[char] = [];
+            });
+
+            files.forEach(file => {
+                const lower = file.toLowerCase();
+                if (lower.startsWith('cl')) {
+                    const afterCl = lower.substring(2);
+                    if (afterCl.length > 0) {
+                        const firstChar = afterCl[0].toUpperCase();
+                        if (filesByChar[firstChar]) {
+                            filesByChar[firstChar].push(file);
+                        }
+                    }
+                }
+            });
+
+            
+            customItems.forEach(item => {
+                const lower = item.name.toLowerCase();
+                if (lower.length > 0) {
+                    const firstChar = lower[0].toUpperCase();
+                    if (filesByChar[firstChar]) {
+                        filesByChar[firstChar].push(item.name);
+                    }
+                }
+            });
+
+            const container = document.getElementById('sections-container');
+            allChars.forEach(char => {
+                const section = document.createElement('div');
+                section.className = 'letter-section';
+                section.id = `section-${char}`;
+                
+                const header = document.createElement('div');
+                header.className = 'letter-header';
+                header.textContent = char;
+                section.appendChild(header);
+
+                const buttonsContainer = document.createElement('div');
+                buttonsContainer.className = 'buttons-container';
+
+                if (filesByChar[char].length > 0) {
+                    filesByChar[char].forEach(file => {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'game-button-wrapper';
+
+                        const btn = document.createElement('input');
+                        btn.type = 'button';
+                        btn.value = file;
+                        btn.onclick = () => {
+
+                            const customItem = customItems.find(item => item.name === file);
+                            if (customItem) {
+                                // decode 
+                                const decodedHtml = atob(customItem.base64);
+                                const newWin = window.open("about:blank", "_blank");
+                                if (newWin) {
+                                    newWin.document.open();
+                                    newWin.document.write(decodedHtml);
+                                    newWin.document.close();
+                                }
+                            } else {
+
+                                function normalizeFileName(name) {
+                                    if (name.includes('.') && name.lastIndexOf('.') > 0) return name;
+                                    return name + '.html';
+                                }
+
+                                const normalized = normalizeFileName(file);
+                                const encoded = encodeURIComponent(normalized);
+
+                                fetch(`https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}?t=${Date.now()}`)
+                                    .then(response => response.text())
+                                    .then(text => {
+                                        const newWin = window.open("about:blank", "_blank");
+                                        if (newWin) {
+                                            newWin.document.open();
+                                            newWin.document.write(text);
+                                            newWin.document.close();
+                                        }
+                                    });
+                            }
+                        };
+
+                        const fullscreenBtn = document.createElement('button');
+                        fullscreenBtn.className = 'fullscreen-btn';
+                        fullscreenBtn.innerHTML = 'Preview';
+                        fullscreenBtn.title = 'Open in side panel';
+                        fullscreenBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            const panel = document.getElementById('gameViewerPanel');
+                            const title = document.getElementById('gameViewerTitle');
+                            const content = document.getElementById('gameViewerContent');
+                            
+                            title.textContent = file;
+                            content.innerHTML = '';
+                            
+
+                            const customItem = customItems.find(item => item.name === file);
+                            if (customItem) {
+                                // load decode
+                                const decodedHtml = atob(customItem.base64);
+                                const blob = new Blob([decodedHtml], { type: 'text/html' });
+                                const blobUrl = URL.createObjectURL(blob);
+                                const iframe = document.createElement('iframe');
+                                iframe.className = 'game-viewer-iframe';
+                                iframe.src = blobUrl;
+                                content.appendChild(iframe);
+                            } else {
+
+                                function normalizeFileName(name) {
+                                    if (name.includes('.') && name.lastIndexOf('.') > 0) return name;
+                                    return name + '.html';
+                                }
+
+                                const normalized = normalizeFileName(file);
+                                const encoded = encodeURIComponent(normalized);
+
+                                fetch(`https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}?t=${Date.now()}`)
+                                    .then(response => response.text())
+                                    .then(text => {
+                                        const blob = new Blob([text], { type: 'text/html' });
+                                        const blobUrl = URL.createObjectURL(blob);
+                                        const iframe = document.createElement('iframe');
+                                        iframe.className = 'game-viewer-iframe';
+                                        iframe.src = blobUrl;
+                                        content.appendChild(iframe);
+                                    });
+                            }
+                            
+                            panel.classList.add('open');
+                        };
+
+                        wrapper.appendChild(btn);
+                        wrapper.appendChild(fullscreenBtn);
+                        buttonsContainer.appendChild(wrapper);
+                    });
+                } else {
+                    section.classList.add('empty');
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.className = 'empty-message';
+                    emptyMsg.textContent = 'No files';
+                    buttonsContainer.appendChild(emptyMsg);
+                }
+
+                section.appendChild(buttonsContainer);
+                container.appendChild(section);
+            });
+
+            generateSidebar(allChars, filesByChar);
+        }
+
+        function generateSidebar(allChars, filesByChar) {
+            const sidebar = document.getElementById('sidebar');
+            
+            allChars.forEach(char => {
+                const btn = document.createElement('button');
+                btn.className = 'sidebar-btn';
+                btn.textContent = char;
+                
+                if (filesByChar[char].length === 0) {
+                    btn.classList.add('empty');
+                } else {
+                    btn.onclick = () => {
+                        const section = document.getElementById(`section-${char}`);
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    };
+                }
+                
+                sidebar.appendChild(btn);
+            });
+        }
+
+        function fuzzyMatch(query, target) {
+            const queryLower = query.toLowerCase();
+            const targetLower = target.toLowerCase();
+            
+            let queryIdx = 0;
+            let targetIdx = 0;
+            let score = 0;
+            let lastMatchIdx = -1;
+
+            while (queryIdx < queryLower.length && targetIdx < targetLower.length) {
+                if (queryLower[queryIdx] === targetLower[targetIdx]) {
+                    const currentGap = targetIdx - lastMatchIdx;
+                    score += (currentGap === 1 ? 5 : 1);
+                    lastMatchIdx = targetIdx;
+                    queryIdx++;
+                }
+                targetIdx++;
+            }
+
+            if (queryIdx === queryLower.length) {
+                return score / (targetLower.length * 0.5);
+            }
+            return 0;
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const container = document.getElementById('sections-container');
+
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                const sections = container.querySelectorAll('.letter-section');
+
+                if (query === '') {
+                    sections.forEach(section => {
+                        section.style.display = '';
+                        const wrappers = section.querySelectorAll('.game-button-wrapper');
+                        wrappers.forEach(wrapper => wrapper.style.display = '');
+                    });
+                } else {
+                    sections.forEach(section => {
+                        const wrappers = section.querySelectorAll('.game-button-wrapper');
+                        let visibleCount = 0;
+
+                        wrappers.forEach(wrapper => {
+                            const btn = wrapper.querySelector('input[type="button"]');
+                            const score = fuzzyMatch(query, btn.value);
+                            if (score > 0.3) {
+                                wrapper.style.display = '';
+                                visibleCount++;
+                            } else {
+                                wrapper.style.display = 'none';
+                            }
+                        });
+
+                        if (visibleCount > 0) {
+                            section.style.display = '';
+                        } else {
+                            section.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllSections();
+            setupSearch();
+            
+
+            const closeBtn = document.getElementById('gameViewerClose');
+            const panel = document.getElementById('gameViewerPanel');
+            const resizeHandle = document.getElementById('gameViewerResizeHandle');
+            
+            closeBtn.addEventListener('click', () => {
+                panel.classList.remove('open');
+                panel.style.width = '';  
+                const content = document.getElementById('gameViewerContent');
+                content.innerHTML = ''; 
+            });
+            
+            // oooo cool look resizing 
+            let isResizing = false;
+            
+            resizeHandle.addEventListener('mousedown', (e) => {
+                isResizing = true;
+                panel.classList.add('resizing');
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (!isResizing) return;
+                
+                const newWidth = window.innerWidth - e.clientX;
+                const minWidth = 300;
+                const maxWidth = Math.floor(window.innerWidth * 0.9);
+                
+                if (newWidth >= minWidth && newWidth <= maxWidth) {
+                    panel.style.width = newWidth + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                if (isResizing) {
+                    isResizing = false;
+                    panel.classList.remove('resizing');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
